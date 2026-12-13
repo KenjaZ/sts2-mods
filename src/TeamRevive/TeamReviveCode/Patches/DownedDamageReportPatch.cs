@@ -35,7 +35,7 @@ internal static class DownedDamageReportPatch
                 // 直接灾厄牌不会经过这里，因此仍保持原值。
                 DownedDamageReport.Mark(
                     result,
-                    DownedRules.TeamScale(result.IntendedHpLoss, playerCount));
+                    DownedRules.TeamScale(result.IntendedHpLoss, playerCount, TeamReviveSettings.MultiplayerScaling));
             }
         }
     }

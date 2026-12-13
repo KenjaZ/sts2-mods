@@ -50,7 +50,6 @@ internal static class IconResolver
             }
 
             _profile = new PowerAssetProfile(power.IconPath, power.ResolvedBigIconPath);
-            Entry.Logger.Info($"[TeamRevive] die_for_you icon={power.IconPath} big={power.ResolvedBigIconPath}");
         }
         catch (Exception ex)
         {

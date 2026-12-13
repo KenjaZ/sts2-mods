@@ -8,7 +8,6 @@ using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using STS2RitsuLib;
-using TeamRevive.Diagnostics;
 
 namespace TeamRevive.Downed;
 
@@ -18,9 +17,6 @@ namespace TeamRevive.Downed;
 /// </summary>
 public static class DownedService
 {
-    /// <summary>当前战斗状态；供 TestPilot 读取，不参与玩法。</summary>
-    internal static ICombatState? CurrentCombat { get; private set; }
-
     public static void Initialize()
     {
         RitsuLibFramework.SubscribeLifecycle<CreatureAddedToCombatEvent>(OnCreatureAdded);
@@ -39,9 +35,6 @@ public static class DownedService
     {
         if (!TeamReviveSettings.Enabled || evt.CombatState == null) return;
 
-        CurrentCombat = evt.CombatState;
-        CombatLog.CombatStart(evt.CombatState.Players.Count, string.Join(",", evt.CombatState.Players.Select(p => p.NetId)));
-        Testing.TestPilotLink.TryRegister();
         IconResolver.Resolve();
 
         // JmcModLib 可能晚于本 Mod 加载；Entry.Initialize 已经尝试过一次，这里在进战斗时再补一次。
@@ -55,8 +48,6 @@ public static class DownedService
 
     private static void OnCombatEnded(CombatEndedEvent evt)
     {
-        CombatLog.CombatEnd();
-        CurrentCombat = null;
     }
 
     /// <summary>每个玩家在战斗开始时挂一个隐藏的守卫 Power；重复调用是安全的。</summary>
@@ -110,15 +101,11 @@ public static class DownedService
             }
         }
 
-        CombatLog.Downed(player.NetId, power.BarMax, power.DownsThisCombat);
         SkipTurn(player);
         PlayDownedPose(owner);
         await EnsureMarkerAsync(owner);
 
         UiRefresh.Refresh(owner);
-
-        Entry.Logger.Info(
-            $"[TeamRevive] player {player.NetId} downed: bar {power.BarCurrent}/{power.BarMax} (death #{power.DownsThisCombat})");
     }
 
     /// <summary>倒地姿势复用原版死亡动画；复活时由 <see cref="PlayRevivePose"/> 站起。</summary>
@@ -140,10 +127,6 @@ public static class DownedService
         if (!power.IsDowned || amount <= 0) return;
 
         power.AddDrain(amount);
-        CombatLog.Drain(power.Owner.Player?.NetId ?? 0, amount, power.BarCurrent, power.BarMax,
-            power.Owner.CombatState?.Players.Count ?? 0, "");
-        Entry.Logger.Info($"[TeamRevive] bar drain {amount} -> {power.BarCurrent}/{power.BarMax}");
-
         if (power.BarCurrent <= 0)
         {
             await ReviveAsync(power, choiceContext);
@@ -175,8 +158,6 @@ public static class DownedService
 
         power.ApplyDecay(Math.Max(DownedRules.MinBarValue, newCap));
         UiRefresh.Refresh(power.Owner);
-
-        Entry.Logger.Info($"[TeamRevive] bar decay -> {power.BarCurrent}/{power.BarMax}");
     }
 
     private static async Task RealDeathAsync(DownedPower power, string reason)
@@ -185,9 +166,6 @@ public static class DownedService
         var player = owner.Player;
 
         power.ClearDowned();
-        CombatLog.RealDeath(player?.NetId ?? 0, reason);
-        Entry.Logger.Info($"[TeamRevive] player {player?.NetId} real death ({reason})");
-
         await CreatureCmd.Kill(owner, force: true);
     }
 
@@ -222,7 +200,6 @@ public static class DownedService
             }
 
             power.NoteRevived();
-            CombatLog.Revive(player.NetId, owner.CurrentHp, power.RevivesThisCombat);
             await ApplyReviveCountAsync(owner);
 
             // 保持 ready，由原版在玩家回合结束时开一个额外回合；不在这里手动发牌/加能量。
@@ -232,8 +209,6 @@ public static class DownedService
             PlayRevivePose(owner);
             UiRefresh.Refresh(owner);
 
-            Entry.Logger.Info(
-                $"[TeamRevive] player {player.NetId} revived at {owner.CurrentHp} HP (revive #{power.RevivesThisCombat})");
         }
         catch (Exception ex)
         {
@@ -268,8 +243,6 @@ public static class DownedService
                 new ThrowingPlayerChoiceContext(),
                 owner, 1m, null, null, silent: true);
 
-            CombatLog.ExtraTurn(player.NetId);
-            Entry.Logger.Info($"[TeamRevive] player {player.NetId} granted extra turn after revive");
         }
         catch (Exception ex)
         {
@@ -285,7 +258,6 @@ public static class DownedService
             if (owner.HasPower<DownedMarkerPower>()) return;
             await PowerCmd.Apply<DownedMarkerPower>(
                 new ThrowingPlayerChoiceContext(), owner, 1m, null, null, silent: false);
-            Entry.Logger.Info($"[TeamRevive] downed marker applied to {owner.Player?.NetId}");
         }
         catch (Exception ex)
         {

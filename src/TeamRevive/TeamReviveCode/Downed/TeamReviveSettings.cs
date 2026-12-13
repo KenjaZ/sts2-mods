@@ -38,6 +38,26 @@ public static class TeamReviveSettings
         DisplayNameKey = "SETTINGS_DECAY",
         DescriptionKey = "SETTINGS_DECAY_DESC",
         GroupKey = "SETTINGS_SECTION")]
-    [UISlider(0, 50, 5)]
+    [UISlider(0, 100, 1)]
     public static int DecayPercent { get; set; } = 25;
+
+    [Config("Multiplayer damage scaling",
+        group: Group,
+        Order = 3,
+        LocTable = "team_revive_ui",
+        DisplayNameKey = "SETTINGS_MULTIPLAYER_SCALING",
+        DescriptionKey = "SETTINGS_MULTIPLAYER_SCALING_DESC",
+        GroupKey = "SETTINGS_SECTION")]
+    [UIToggle]
+    public static bool MultiplayerScaling { get; set; } = true;
+
+    [Config("Revive cap penalty percent",
+        group: Group,
+        Order = 4,
+        LocTable = "team_revive_ui",
+        DisplayNameKey = "SETTINGS_REVIVE_PENALTY",
+        DescriptionKey = "SETTINGS_REVIVE_PENALTY_DESC",
+        GroupKey = "SETTINGS_SECTION")]
+    [UISlider(0, 100, 1)]
+    public static int RevivePenaltyPercent { get; set; } = 50;
 }

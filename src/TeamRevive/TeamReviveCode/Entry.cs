@@ -12,7 +12,7 @@ public static class Entry
 {
     public const string ModId = "TeamRevive";
     public const string DisplayName = "Team Revive";
-    public const string Version = "0.1.0-test";
+    public const string Version = "0.1.0";
 
     public static Logger Logger { get; } = new(ModId, LogType.Generic);
     private static bool _jmcRegistered;
@@ -29,7 +29,6 @@ public static class Entry
             harmony.PatchAll(assembly);
 
             DownedService.Initialize();
-            Testing.TestPilotLink.TryRegister();
             TryRegisterJmcModLib(assembly);
 
             Logger.Info($"{ModId} {Version} initialized.");
@@ -74,7 +73,9 @@ public static class Entry
                 return;
             }
 
-            method.Invoke(null, new object[] { true, ModId, DisplayName, Version, assembly });
+            // 必须用立即完成（false）；deferred=true 需要调用方再 Done()，
+            // 否则 JmcModLib 只注册 mod，不会扫描 Config 特性/加载设置项。
+            method.Invoke(null, new object[] { false, ModId, DisplayName, Version, assembly });
             _jmcRegistered = true;
             Logger.Info("JmcModLib settings registered.");
         }

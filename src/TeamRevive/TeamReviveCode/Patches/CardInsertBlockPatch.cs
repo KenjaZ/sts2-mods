@@ -5,7 +5,6 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
-using TeamRevive.Diagnostics;
 using TeamRevive.Downed;
 
 namespace TeamRevive.Patches;
@@ -62,7 +61,6 @@ internal static class CardInsertBlockPatch
         }).ToList();
 
         __result = Task.FromResult<IReadOnlyList<CardPileAddResult>>(results);
-        CombatLog.CardBlocked(owner.NetId, list[0].Id.Entry, newPile.Type.ToString());
         return false;
     }
 }

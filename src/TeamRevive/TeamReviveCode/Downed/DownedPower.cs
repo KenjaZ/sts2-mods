@@ -55,7 +55,7 @@ public sealed class DownedPower : ModPowerTemplate
 
     /// <summary>角标显示当前救援效率（100 / 50 / 33 ...）。</summary>
     public override int DisplayAmount =>
-        IsDowned ? DownedRules.MultiplierPercent(PlayerCount) : 1;
+        IsDowned ? DownedRules.MultiplierPercent(PlayerCount, TeamReviveSettings.MultiplayerScaling) : 1;
 
     private int PlayerCount => Owner.CombatState?.Players.Count ?? 1;
 
@@ -63,7 +63,7 @@ public sealed class DownedPower : ModPowerTemplate
 
     public void BeginDowned()
     {
-        int cap = DownedRules.InitialBarMax(Owner.MaxHp, DownsThisCombat);
+        int cap = DownedRules.InitialBarMax(Owner.MaxHp, DownsThisCombat, TeamReviveSettings.RevivePenaltyPercent);
         DownsThisCombat++;
         BarMax = cap;
         BarCurrent = cap;
@@ -120,12 +120,9 @@ public sealed class DownedPower : ModPowerTemplate
     {
         if (!IsDowned || target != Owner) return amount;
 
-        int scaled = DownedRules.TeamScale((int)amount, PlayerCount);
+        int scaled = DownedRules.TeamScale((int)amount, PlayerCount, TeamReviveSettings.MultiplayerScaling);
         if (timing != DamagePreviewTiming.None)
         {
-            // 诊断卡面数值：卡面显示走这里，实际扣条走 AfterDamageReceived，对比即可定位不一致。
-            TeamRevive.Diagnostics.CombatLog.Preview(
-                Owner.Player?.NetId ?? 0, amount, scaled, PlayerCount, cardSource?.Id.Entry ?? "");
             return scaled;
         }
 
@@ -160,7 +157,7 @@ public sealed class DownedPower : ModPowerTemplate
         // 只有“卡牌造成的伤害”才算救援；遗物/能力/药水/环境的伤害不扣条（也不该指向倒地者）。
         if (cardSource == null) return;
 
-        int scaled = DownedRules.TeamScale(result.IntendedHpLoss, PlayerCount);
+        int scaled = DownedRules.TeamScale(result.IntendedHpLoss, PlayerCount, TeamReviveSettings.MultiplayerScaling);
         if (scaled > 0)
         {
             await DownedService.DrainAsync(this, scaled, choiceContext);

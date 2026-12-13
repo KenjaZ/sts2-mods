@@ -5,11 +5,15 @@
   "SETTINGS_LOWER_BOUND": "Revive bar lower bound is 1",
   "SETTINGS_LOWER_BOUND_DESC": "When enabled the revive bar cap stops at 1. When disabled, a cap that reaches 0 kills the teammate for real.",
   "SETTINGS_DECAY": "Per-turn decay percent",
-  "SETTINGS_DECAY_DESC": "At the start of every player turn, the revive bar cap is reduced by this percent of its current cap (at least 1).",
+  "SETTINGS_DECAY_DESC": "At the start of every player turn, the revive bar cap is reduced by this percent of its current cap (0-100, at least 1).",
+  "SETTINGS_MULTIPLAYER_SCALING": "Multiplayer damage scaling",
+  "SETTINGS_MULTIPLAYER_SCALING_DESC": "When enabled, 3/4-player attack damage against a downed teammate is scaled by 1/(players-1); when disabled it uses the raw value. Direct poison/doom are never scaled.",
+  "SETTINGS_REVIVE_PENALTY": "Revive cap penalty percent",
+  "SETTINGS_REVIVE_PENALTY_DESC": "Each additional down reduces the next revive bar cap by this percent (0-100; default 50; 0 means no penalty; 100 means the second down starts at the minimum 1).",
   "POWER_DOWNED.title": "Downed",
   "POWER_DOWNED.description": "This teammate is down. Break the revive bar with a single-target attack, poison or doom card to bring them back. The bar cap decays every player turn.",
   "POWER_REVIVED.title": "Revived",
-  "POWER_REVIVED.description": "Rescued {Amount} time(s) this combat. Each revive halves the next revive bar cap.",
+  "POWER_REVIVED.description": "Rescued {Amount} time(s) this combat. Each revive reduces the next revive bar cap by the configured penalty.",
   "POWER_EXTRA_TURN.title": "Revive Extra Turn",
   "POWER_EXTRA_TURN.description": "Gain an extra turn after being revived."
 }
