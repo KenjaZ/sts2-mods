@@ -29,7 +29,6 @@ Slay the Spire 2 联机 Mod：**战斗中队友倒地后可被救起**。队友 
 | [docs/development/architecture.md](docs/development/architecture.md) | 实现规格：钩子、补丁、状态机、联机、风险 |
 | [docs/development/handoff.md](docs/development/handoff.md) | 当前状态与下一步 |
 | [docs/release/workshop-description.bbcode.txt](docs/release/workshop-description.bbcode.txt) | 工坊简介（BBCode，可粘贴） |
-| `战斗中复活队友_玩法.txt` | 原始需求，保留原样 |
 
 ## 手动安装包
 
