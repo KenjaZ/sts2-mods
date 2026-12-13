@@ -1,0 +1,5 @@
+[
+  {"console": "kill all"},
+  {"wait": "combat_won", "timeout": 20},
+  {"wait": "idle", "timeout": 20}
+]

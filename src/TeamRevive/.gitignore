@@ -1,0 +1,17 @@
+# Godot
+.godot/
+export_templates/
+*.translation
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# 本机路径配置（含 Steam 路径，勿提交）
+local.props
+
+# 构建/测试产物
+dist/
+*.pck

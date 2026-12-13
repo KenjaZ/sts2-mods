@@ -1,0 +1,7 @@
+[
+  {"press": "ModalContainer/MapSelectFtue/Positioner/FtuePopup/FtueConfirmButton", "player": "1001", "timeout": 3, "optional": true},
+  {"press": "ModalContainer/MapSelectFtue/Positioner/FtuePopup/FtueConfirmButton", "player": "1002", "timeout": 3, "optional": true},
+  {"console": "room RestSite", "player": "1001"},
+  {"wait": "room", "player": "1001", "timeout": 60},
+  {"wait": "idle", "player": "1001", "timeout": 30}
+]

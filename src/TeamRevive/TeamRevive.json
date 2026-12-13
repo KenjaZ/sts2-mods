@@ -1,0 +1,22 @@
+{
+  "id": "TeamRevive",
+  "name": "Team Revive",
+  "pck_name": "TeamRevive",
+  "author": "Yu",
+  "description": "联机战斗中队友倒地后可以被救起：用单体攻击、中毒或灾厄把紫色复活条打空即可复活，复活条上限每回合衰减，每复活一次下一次上限减半。",
+  "version": "0.1.0-test",
+  "has_pck": true,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "min_game_version": "0.115.0",
+  "dependencies": [
+    {
+      "id": "STS2-RitsuLib",
+      "min_version": "0.6.18"
+    },
+    {
+      "id": "JmcModLib",
+      "min_version": "1.10.0"
+    }
+  ]
+}

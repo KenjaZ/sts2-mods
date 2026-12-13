@@ -1,0 +1,15 @@
+{
+  "SETTINGS_SECTION": "Team Revive",
+  "SETTINGS_ENABLED": "启用队友复活",
+  "SETTINGS_ENABLED_DESC": "关闭后不再拦截队友死亡，一切按原版结算。",
+  "SETTINGS_LOWER_BOUND": "复活条下限为 1",
+  "SETTINGS_LOWER_BOUND_DESC": "开启时复活条上限最低降到 1；关闭后降到 0 时队友会真的死亡，转原版死亡逻辑。",
+  "SETTINGS_DECAY": "每回合衰减百分比",
+  "SETTINGS_DECAY_DESC": "每个我方回合开始时，复活条上限减少当前上限的该百分比（每次至少降 1）。",
+  "POWER_DOWNED.title": "濒死",
+  "POWER_DOWNED.description": "该队友已倒下。使用能指定单个目标的攻击、中毒或灾厄牌击破复活条即可将其救起。复活条上限每个我方回合开始时衰减。",
+  "POWER_REVIVED.title": "复活",
+  "POWER_REVIVED.description": "本场战斗已被救起 {Amount} 次。每次复活后，下一次复活条的上限减半。",
+  "POWER_EXTRA_TURN.title": "复活额外回合",
+  "POWER_EXTRA_TURN.description": "复活后获得一个额外回合。"
+}

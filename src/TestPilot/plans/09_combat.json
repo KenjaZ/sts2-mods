@@ -1,0 +1,4 @@
+[
+  {"console": "room Monster"},
+  {"wait": "my_turn", "timeout": 30}
+]

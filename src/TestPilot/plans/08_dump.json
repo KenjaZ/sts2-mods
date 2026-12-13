@@ -1,0 +1,4 @@
+[
+  {"console": "dump"},
+  {"wait": "idle", "timeout": 30}
+]

@@ -1,0 +1,5 @@
+[
+  {"console": "room Event", "player": "1001"},
+  {"wait": "room", "player": "1001", "timeout": 30},
+  {"wait": "idle", "player": "1001", "timeout": 20}
+]

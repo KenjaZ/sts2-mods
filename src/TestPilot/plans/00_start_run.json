@@ -1,0 +1,10 @@
+[
+  {"speed": "instant", "player": "1001"},
+  {"speed": "instant", "player": "1002"},
+  {"press": "RootSceneContainer/MainMenu/Submenus/CharacterSelectScreen/CharSelectButtons/ButtonContainer/CharSelectButton", "player": "1001", "timeout": 20},
+  {"press": "RootSceneContainer/MainMenu/Submenus/CharacterSelectScreen/CharSelectButtons/ButtonContainer/CharSelectButton", "player": "1002", "timeout": 20},
+  {"press": "RootSceneContainer/MainMenu/Submenus/CharacterSelectScreen/ConfirmButton", "player": "1002", "timeout": 30},
+  {"press": "RootSceneContainer/MainMenu/Submenus/CharacterSelectScreen/ConfirmButton", "player": "1001", "timeout": 30},
+  {"wait": "run_started", "player": "1001", "timeout": 90},
+  {"wait": "idle", "player": "1001", "timeout": 60}
+]

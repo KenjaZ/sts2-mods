@@ -1,0 +1,7 @@
+<TRADE_ACCEPT>
+[ZH]接受
+[EN]ACCEPT
+
+<TRADE_WAIT_OTHER_CONFIRM>
+[ZH]等待对方确认
+[EN]waiting for another player confirm

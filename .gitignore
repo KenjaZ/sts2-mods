@@ -1,0 +1,68 @@
+# Local machine paths
+src/**/local.props
+
+# Build output
+src/**/bin/
+src/**/obj/
+src/**/.godot/
+
+# Downloaded toolchain / caches
+tools/dotnet/
+tools/godot/
+tools/downloads/
+tools/nuget-packages/
+tools/nuget-http-cache/
+tools/appdata/
+tools/temp/
+tools/ilspy/
+tools/decompiled/
+
+# IDE
+.idea/
+.vs/
+*.user
+
+# Workshop uploader: downloaded binaries + local upload state
+src/ModUpload/ModUploader.exe
+src/ModUpload/ModUploader.pdb
+src/ModUpload/steam_api64.dll
+src/ModUpload/**/mod_id.txt
+src/ModUpload/**/uploaded_content.txt
+src/ModUpload/**/mod-uploader.log
+
+# ===== 分发产物（非源码） =====
+dist/
+**/*.pck
+src/ModUpload/**/content/
+
+# ===== 测试证据与派生缓存（体积大、可再生） =====
+src/TestPilot/out/
+src/TestPilot/cache/
+src/TestPilot/tool/sts2-mcp/.store/
+src/WikiIndex/cache/
+
+# ===== 备份 / 安装状态 / 日志 =====
+backup/
+backups/
+**/backup/
+**/install_state.txt
+*.log
+**/*.log
+
+# ===== 共享工具链（约 1.1 GB，整目录不入库；上方细项是历史遗留，保留仅作说明） =====
+tools/
+
+# ===== 系统杂项 =====
+Thumbs.db
+.DS_Store
+__pycache__/
+*.pyc
+
+# ===== 本地自用、不上传公开仓库（2026-12-13 结构收缩） =====
+# 公开仓库只承载 Mod 源码（src/RelicTrade、src/TeamRevive）与测试组件（src/TestPilot）。
+src/ModUpload/
+src/WikiIndex/
+/工作区项目必读须知.md
+/Git管理手册.md
+# 锚定根目录：否则会误伤 src/<Mod>/docs/
+/docs/

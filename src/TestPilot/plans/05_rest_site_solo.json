@@ -1,0 +1,5 @@
+[
+  {"console": "room RestSite"},
+  {"wait": "room", "timeout": 30},
+  {"wait": "idle", "timeout": 20}
+]

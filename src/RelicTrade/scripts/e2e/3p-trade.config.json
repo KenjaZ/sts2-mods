@@ -1,0 +1,8 @@
+{
+  "tradeOption": ["交换"],
+  "accept": ["接受"],
+  "confirm": ["确认"],
+  "skip": ["跳过"],
+  "abandon": ["放弃多人存档"],
+  "yes": ["好的"]
+}

@@ -1,0 +1,579 @@
+# Relic Trade - localization strings
+#
+# Format:
+#   <KEY>
+#   [ZH]Simplified Chinese
+#   [EN]English
+#
+# Add a language by appending another [XX] line to each entry.
+# Placeholders: {PlayerName} {Price} {Share} {Seconds}
+#
+# ALL keys live in the single mod-only table `trade_ui`.
+# NEVER ship rest_site_ui.json or settings_ui.json: same-name files replace
+# the vanilla tables and make the whole settings/rest-site UI print raw keys.
+
+## trade_ui
+
+<OPTION_RELIC_TRADE.name>
+[ZH]交换
+[EN]Trade
+
+<OPTION_RELIC_TRADE.description>
+[ZH]与队友交换遗物。预计价格：{Price} 金币（每人 {Share}）。
+[EN]Trade relics with a teammate. Estimated price: {Price} gold ({Share} each).
+
+<OPTION_RELIC_TRADE.descriptionFree>
+[ZH]与队友交换遗物。本次交换免费。
+[EN]Trade relics with a teammate. This trade is free.
+
+<OPTION_RELIC_TRADE.descriptionDisabled>
+[ZH]当前无法交换。
+[EN]Trading is currently unavailable.
+
+<OPTION_RELIC_TRADE.reasonNoPartner>
+[ZH]没有可交换的队友。
+[EN]No eligible teammate.
+
+<OPTION_RELIC_TRADE.reasonNoRelic>
+[ZH]没有可交换的遗物。
+[EN]No tradable relics.
+
+<OPTION_RELIC_TRADE.reasonBusy>
+[ZH]你正在与其他玩家交易。
+[EN]You are already trading with another player.
+
+<OPTION_RELIC_TRADE.reasonNoAction>
+[ZH]没有剩余的休息行动。
+[EN]No rest action left.
+
+<OPTION_RELIC_TRADE.reasonSingleplayer>
+[ZH]单人模式无法交换。
+[EN]Trading is only available in multiplayer.
+
+<OPTION_RELIC_TRADE.reasonNoSameRarity>
+[ZH]没有同稀有度的交换对象。
+[EN]No teammate has a relic of the same rarity.
+
+<TRADE_WINDOW_TITLE>
+[ZH]遗物交换
+[EN]Relic Trade
+
+<TRADE_WINDOW_SUBTITLE>
+[ZH]休息处 · 联机
+[EN]Rest Site · Multiplayer
+
+<TRADE_PARTNER_LABEL>
+[ZH]正在与
+[EN]Trading with
+
+<TRADE_PARTNER_FALLBACK>
+[ZH]队友
+[EN]Teammate
+
+<TRADE_COLUMN_PARTNER_RELICS>
+[ZH]队友遗物
+[EN]Teammate's Relics
+
+<TRADE_COLUMN_MY_RELICS>
+[ZH]我的遗物
+[EN]My Relics
+
+<TRADE_MY_OFFER>
+[ZH]我的选择
+[EN]My Offer
+
+<TRADE_THEIR_OFFER>
+[ZH]对方选择
+[EN]Their Offer
+
+<TRADE_PRICE_LABEL>
+[ZH]预计价格
+[EN]Estimated Price
+
+<TRADE_PRICE_FREE>
+[ZH]免费
+[EN]Free
+
+<TRADE_PRICE_TOTAL>
+[ZH]{Price} 金币
+[EN]{Price} gold
+
+<TRADE_PRICE_EACH>
+[ZH]每人 {Share}
+[EN]{Share} each
+
+<TRADE_PRICE_FORMAT>
+[ZH]共 {Price} 金币（每人 {Share}）
+[EN]{Price} gold total ({Share} each)
+
+<TRADE_PRICE_FORMAT_FREE>
+[ZH]本次交换免费
+[EN]This trade is free
+
+<TRADE_GOLD_UNIT>
+[ZH]金币
+[EN]gold
+
+<TRADE_SECONDS_FORMAT>
+[ZH]{Seconds} 秒
+[EN]{Seconds}s
+
+<TRADE_LABEL_OFFER>
+[ZH]换出
+[EN]Offer
+
+<TRADE_LABEL_RECEIVE>
+[ZH]换入
+[EN]Receive
+
+<TRADE_LABEL_TIMER>
+[ZH]剩余时间
+[EN]Time left
+
+<TRADE_LABEL_SELECTED>
+[ZH]已选择
+[EN]Selected
+
+<TRADE_LABEL_EMPTY>
+[ZH]未选择
+[EN]Not selected
+
+<TRADE_LABEL_UNAVAILABLE>
+[ZH]不可用
+[EN]Unavailable
+
+<TRADE_LABEL_USED_UP>
+[ZH]已用尽
+[EN]Used up
+
+<TRADE_LABEL_MELTED>
+[ZH]已融化
+[EN]Melted
+
+<TRADE_LABEL_PET>
+[ZH]宠物遗物
+[EN]Pet relic
+
+<TRADE_LABEL_STACKABLE>
+[ZH]可堆叠
+[EN]Stackable
+
+<TRADE_LABEL_WAITING>
+[ZH]等待中
+[EN]Waiting
+
+<TRADE_LABEL_CONFIRMED>
+[ZH]已确认
+[EN]Confirmed
+
+<TRADE_STATUS_WAITING_START>
+[ZH]正在等待交易开始…
+[EN]Waiting for the trade to start…
+
+<TRADE_STATUS_WAITING_ACCEPT>
+[ZH]等待对方接受…
+[EN]Waiting for the other player to accept…
+
+<TRADE_STATUS_SELECTING>
+[ZH]请选择要交换的遗物
+[EN]Choose a relic to trade
+
+<TRADE_STATUS_WAITING_OTHER_SELECT>
+[ZH]等待对方选择…
+[EN]Waiting for the other player to choose…
+
+<TRADE_STATUS_WAITING_OTHER_CONFIRM>
+[ZH]等待对方确认…
+[EN]Waiting for the other player to confirm…
+
+<TRADE_STATUS_OTHER_CONFIRMED>
+[ZH]对方已确认
+[EN]The other player has confirmed
+
+<TRADE_STATUS_VALIDATING>
+[ZH]正在校验…
+[EN]Validating…
+
+<TRADE_STATUS_COMMITTING>
+[ZH]交换中…
+[EN]Trading…
+
+<TRADE_STATUS_SUCCESS>
+[ZH]交换成功
+[EN]Trade complete
+
+<TRADE_STATUS_CANCELLED>
+[ZH]已取消
+[EN]Cancelled
+
+<TRADE_STATUS_DECLINED>
+[ZH]对方拒绝了交换
+[EN]The other player declined the trade
+
+<TRADE_STATUS_TIMEOUT>
+[ZH]请求超时
+[EN]The request timed out
+
+<TRADE_STATUS_DISCONNECTED>
+[ZH]连接已断开
+[EN]Disconnected
+
+<TRADE_STATUS_PRICE_UPDATED>
+[ZH]价格已更新
+[EN]Price updated
+
+<TRADE_BUTTON_CONFIRM>
+[ZH]确认
+[EN]Confirm
+
+<TRADE_BUTTON_CANCEL>
+[ZH]取消
+[EN]Cancel
+
+<TRADE_BUTTON_ACCEPT>
+[ZH]接受
+[EN]Accept
+
+<TRADE_BUTTON_DECLINE>
+[ZH]拒绝
+[EN]Decline
+
+<TRADE_BUTTON_CLOSE>
+[ZH]关闭
+[EN]Close
+
+<TRADE_BUTTON_RETRY>
+[ZH]重试
+[EN]Retry
+
+<TRADE_HINT_SAME_RARITY>
+[ZH]只能交换同稀有度遗物
+[EN]Only relics of the same rarity can be traded
+
+<TRADE_HINT_SELECT_ONE>
+[ZH]选择一件遗物
+[EN]Select one relic
+
+<TRADE_HINT_BOTH_CONFIRM>
+[ZH]双方确认后才会交换
+[EN]The trade completes only after both players confirm
+
+<TRADE_HINT_NO_TRADABLE>
+[ZH]没有可交换的遗物
+[EN]No tradable relics
+
+<TRADE_HINT_UNTRADABLE>
+[ZH]灰色的遗物不可交换
+[EN]Greyed-out relics cannot be traded
+
+<TRADE_HINT_TARGET_NO_SAME_RARITY>
+[ZH]对方没有同稀有度遗物
+[EN]The other player has no relic of the same rarity
+
+<TRADE_HINT_POST_TRADE_DUPLICATE>
+[ZH]交换后会产生重复遗物
+[EN]This trade would create a duplicate relic
+
+<TRADE_HINT_ACTION_COST>
+[ZH]交换会消耗双方各一次休息行动
+[EN]Trading spends one rest action from each player
+
+<TRADE_HINT_PRICE_RISES>
+[ZH]价格会随全队成交次数上跳
+[EN]The price rises with each completed trade
+
+<TRADE_HINT_TENT>
+[ZH]有帐篷的玩家可以继续行动
+[EN]Players with a tent can act again
+
+<TRADE_HINT_TARGET_BUSY>
+[ZH]对方正在与其他玩家交易
+[EN]The other player is already trading
+
+<TRADE_INVITE_TITLE>
+[ZH]交换请求
+[EN]Trade Request
+
+<TRADE_INVITE_BODY>
+[ZH]{PlayerName} 想和你交换遗物。
+[EN]{PlayerName} wants to trade relics with you.
+
+<TRADE_INVITE_PRICE>
+[ZH]预计价格：{Price} 金币（每人 {Share}）
+[EN]Estimated price: {Price} gold ({Share} each)
+
+<TRADE_INVITE_TIMER>
+[ZH]{Seconds} 秒后自动拒绝
+[EN]Auto-declines in {Seconds}s
+
+<TRADE_INVITE_SENT>
+[ZH]邀请已发送，等待对方回应…
+[EN]Invite sent. Waiting for a response…
+
+<TRADE_INVITE_EXPIRED>
+[ZH]邀请已过期
+[EN]The invite expired
+
+<TRADE_INVITE_CANCELLED>
+[ZH]邀请已取消
+[EN]The invite was cancelled
+
+<TRADE_TEAMMATE_IDLE>
+[ZH]空闲
+[EN]Idle
+
+<TRADE_TEAMMATE_RESTING>
+[ZH]休息中
+[EN]Resting
+
+<TRADE_TEAMMATE_SMITHING>
+[ZH]锻造中
+[EN]Smithing
+
+<TRADE_TEAMMATE_MENDING>
+[ZH]愈合中
+[EN]Mending
+
+<TRADE_TEAMMATE_TRADING>
+[ZH]交换中
+[EN]Trading
+
+<TRADE_TEAMMATE_DONE>
+[ZH]已结束
+[EN]Done
+
+<TRADE_TEAMMATE_CAN_CONTINUE>
+[ZH]可继续行动
+[EN]Can act again
+
+<TRADE_TEAMMATE_NO_ACTION>
+[ZH]没有剩余行动
+[EN]No actions left
+
+<TRADE_TEAMMATE_NO_RELIC>
+[ZH]没有可交换遗物
+[EN]No tradable relics
+
+<TRADE_TEAMMATE_NO_SAME_RARITY>
+[ZH]没有同稀有度遗物
+[EN]No same-rarity relic
+
+<TRADE_TEAMMATE_BUSY>
+[ZH]正在交换中
+[EN]Already trading
+
+<TRADE_TEAMMATE_OFFLINE>
+[ZH]已离开
+[EN]Left
+
+<TRADE_TEAMMATE_SELECT_PROMPT>
+[ZH]选择一名队友
+[EN]Choose a teammate
+
+<TRADE_TEAMMATE_SELECT_HINT>
+[ZH]只能选择仍有交换行动的队友
+[EN]Only teammates with a trade action available can be selected
+
+<TRADE_ERROR_NO_PARTNER>
+[ZH]没有可交换的队友
+[EN]No eligible teammate
+
+<TRADE_ERROR_NO_RELIC>
+[ZH]你还没有可交换的遗物
+[EN]You have no tradable relics
+
+<TRADE_ERROR_TARGET_NO_RELIC>
+[ZH]对方没有可交换的遗物
+[EN]The other player has no tradable relics
+
+<TRADE_ERROR_SAME_RARITY>
+[ZH]只能交换同稀有度遗物
+[EN]Only relics of the same rarity can be traded
+
+<TRADE_ERROR_TARGET_NO_SAME_RARITY>
+[ZH]对方没有同稀有度遗物
+[EN]The other player has no relic of the same rarity
+
+<TRADE_ERROR_POST_TRADE_DUPLICATE>
+[ZH]交换后会产生重复遗物
+[EN]This trade would create a duplicate relic
+
+<TRADE_ERROR_USED_UP>
+[ZH]已用尽的遗物不能交换
+[EN]Used-up relics cannot be traded
+
+<TRADE_ERROR_MELTED>
+[ZH]已融化的遗物不能交换
+[EN]Melted relics cannot be traded
+
+<TRADE_ERROR_PET>
+[ZH]宠物类遗物不能交换
+[EN]Pet relics cannot be traded
+
+<TRADE_ERROR_STACKABLE>
+[ZH]可堆叠遗物不能交换
+[EN]Stackable relics cannot be traded
+
+<TRADE_ERROR_NOT_ENOUGH_GOLD>
+[ZH]金币不足
+[EN]Not enough gold
+
+<TRADE_ERROR_PARTNER_NOT_ENOUGH_GOLD>
+[ZH]队友金币不足
+[EN]Your teammate doesn't have enough gold
+
+<TRADE_ERROR_PRICE_CHANGED>
+[ZH]价格已更新，请重新确认
+[EN]The price changed. Please confirm again
+
+<TRADE_ERROR_BUSY_SELF>
+[ZH]你正在与其他玩家交易
+[EN]You are already trading with another player
+
+<TRADE_ERROR_BUSY_TARGET>
+[ZH]该玩家正在与其他玩家交易
+[EN]That player is already trading
+
+<TRADE_ERROR_NO_ACTION_SELF>
+[ZH]你没有剩余的交换行动
+[EN]You have no trade action left
+
+<TRADE_ERROR_NO_ACTION_TARGET>
+[ZH]对方没有剩余的交换行动
+[EN]The other player has no trade action left
+
+<TRADE_ERROR_TARGET_LEFT>
+[ZH]对方已离开
+[EN]The other player left
+
+<TRADE_ERROR_DISCONNECTED>
+[ZH]连接已断开
+[EN]Disconnected
+
+<TRADE_ERROR_HOST_REJECTED>
+[ZH]主机拒绝了本次交换
+[EN]The host rejected this trade
+
+<TRADE_ERROR_STALE>
+[ZH]交易状态已过期，请重试
+[EN]This trade is stale. Try again
+
+<TRADE_ERROR_INTERNAL>
+[ZH]交换失败，请稍后重试
+[EN]The trade failed. Please try again
+
+<TRADE_ERROR_TIMEOUT>
+[ZH]操作超时
+[EN]The operation timed out
+
+<TRADE_ERROR_VALIDATION>
+[ZH]交换条件已变化，请重试
+[EN]The trade conditions changed. Try again
+
+<TRADE_TOAST_SUCCESS>
+[ZH]交换成功
+[EN]Trade complete
+
+<TRADE_TOAST_CANCELLED>
+[ZH]交换已取消
+[EN]Trade cancelled
+
+<TRADE_TOAST_DECLINED>
+[ZH]对方拒绝了交换
+[EN]The other player declined the trade
+
+<TRADE_TOAST_TIMEOUT>
+[ZH]交换请求超时
+[EN]The trade request timed out
+
+<TRADE_TOAST_DISCONNECTED>
+[ZH]对方已断开，交换取消
+[EN]The other player disconnected. Trade cancelled
+
+<TRADE_TOAST_PRICE_UPDATED>
+[ZH]价格已更新为 {Price} 金币
+[EN]Price updated to {Price} gold
+
+<TRADE_TOAST_HOST_SETTINGS>
+[ZH]已应用主机设置
+[EN]Host settings applied
+
+<TRADE_TOAST_LEFT>
+[ZH]对方已离开，交换取消
+[EN]The other player left. Trade cancelled
+
+<TRADE_TOAST_INVITE_SENT>
+[ZH]交换邀请已发送
+[EN]Trade invite sent
+
+<TRADE_TOOLTIP_TRADABLE>
+[ZH]可交换
+[EN]Tradable
+
+<TRADE_TOOLTIP_UNTRADABLE>
+[ZH]不可交换
+[EN]Not tradable
+
+<TRADE_TOOLTIP_SAME_RARITY>
+[ZH]同稀有度
+[EN]Same rarity
+
+<TRADE_TOOLTIP_PRICE_RULE>
+[ZH]价格由全队成交次数决定
+[EN]The price depends on the team's completed trades
+
+<TRADE_TOOLTIP_ACTION_COST>
+[ZH]消耗双方各一次休息行动
+[EN]Spends one rest action from each player
+
+<TRADE_TOOLTIP_TENT>
+[ZH]有帐篷：可以继续行动
+[EN]Tent: can act again
+
+<TRADE_SETTINGS_SECTION>
+[ZH]遗物交换
+[EN]Relic Trade
+
+<TRADE_SETTINGS_PRICE_ENABLED>
+[ZH]开启交换价格
+[EN]Enable trade price
+
+<TRADE_SETTINGS_PRICE_ENABLED_DESC>
+[ZH]关闭后，交换不消耗金币。
+[EN]When disabled, trades cost no gold.
+
+<TRADE_SETTINGS_BASE_PRICE>
+[ZH]底价
+[EN]Base price
+
+<TRADE_SETTINGS_BASE_PRICE_DESC>
+[ZH]第一次交换的总价，必须是 10 的倍数。
+[EN]Total price of the first trade. Must be a multiple of 10.
+
+<TRADE_SETTINGS_PRICE_STEP>
+[ZH]每次增加
+[EN]Price increase
+
+<TRADE_SETTINGS_PRICE_STEP_DESC>
+[ZH]每次成功交换后，总价增加的数量，必须是 10 的倍数。
+[EN]Added to the total price after each completed trade. Must be a multiple of 10.
+
+<TRADE_SETTINGS_INFINITE>
+[ZH]无限次交易
+[EN]Unlimited trades
+
+<TRADE_SETTINGS_INFINITE_DESC>
+[ZH]开启后，有帐篷的玩家可以重复交易；没有帐篷的玩家仍只能行动一次。
+[EN]When enabled, players with a tent can trade repeatedly. Players without a tent still act only once.
+
+<TRADE_SETTINGS_HOST_ONLY>
+[ZH]联机时以主机设置为准
+[EN]In multiplayer, the host's settings are used
+
+<TRADE_SETTINGS_INVALID_MULTIPLE>
+[ZH]必须是 10 的倍数
+[EN]Must be a multiple of 10
+
+<TRADE_SETTINGS_VALUE_TOO_LARGE>
+[ZH]数值过大
+[EN]Value is too large

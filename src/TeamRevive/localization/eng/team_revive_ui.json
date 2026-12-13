@@ -1,0 +1,15 @@
+{
+  "SETTINGS_SECTION": "Team Revive",
+  "SETTINGS_ENABLED": "Enable Team Revive",
+  "SETTINGS_ENABLED_DESC": "When disabled, teammate deaths are no longer intercepted and vanilla rules apply.",
+  "SETTINGS_LOWER_BOUND": "Revive bar lower bound is 1",
+  "SETTINGS_LOWER_BOUND_DESC": "When enabled the revive bar cap stops at 1. When disabled, a cap that reaches 0 kills the teammate for real.",
+  "SETTINGS_DECAY": "Per-turn decay percent",
+  "SETTINGS_DECAY_DESC": "At the start of every player turn, the revive bar cap is reduced by this percent of its current cap (at least 1).",
+  "POWER_DOWNED.title": "Downed",
+  "POWER_DOWNED.description": "This teammate is down. Break the revive bar with a single-target attack, poison or doom card to bring them back. The bar cap decays every player turn.",
+  "POWER_REVIVED.title": "Revived",
+  "POWER_REVIVED.description": "Rescued {Amount} time(s) this combat. Each revive halves the next revive bar cap.",
+  "POWER_EXTRA_TURN.title": "Revive Extra Turn",
+  "POWER_EXTRA_TURN.description": "Gain an extra turn after being revived."
+}

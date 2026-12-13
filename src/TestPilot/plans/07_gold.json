@@ -1,0 +1,4 @@
+[
+  {"console": "gold 500", "player": "1001"},
+  {"wait": "idle", "player": "1001", "timeout": 10}
+]

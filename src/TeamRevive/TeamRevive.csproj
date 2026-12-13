@@ -1,0 +1,78 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+    <Import Project=".\local.props" Condition="Exists('.\local.props')"/>
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <LangVersion>13.0</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>true</ImplicitUsings>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+        <RootNamespace>TeamRevive</RootNamespace>
+        <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+        <PathMap>$(AppOutputBase)=.\</PathMap>
+        <NoWarn>$(NoWarn);MSB3270;CS0436</NoWarn>
+
+        <GodotExportPreset>BasicExport</GodotExportPreset>
+        <Sts2Dir Condition="'$(Sts2Dir)' == ''">D:\Game\Steam\steamapps\common\Slay the Spire 2</Sts2Dir>
+        <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(Sts2Dir)\data_sts2_windows_x86_64</Sts2DataDir>
+        <ModOutputDir>$(Sts2Dir)\Mods\$(MSBuildProjectName)\</ModOutputDir>
+        <ModPckPath>$(ModOutputDir)$(MSBuildProjectName).pck</ModPckPath>
+        <GodotExe Condition="'$(GodotExe)' == ''">D:\DSH Workspace\Mods\tools\godot\Godot_v4.5.1-stable_mono_win64\Godot_v4.5.1-stable_mono_win64.exe</GodotExe>
+        <CopyModOnBuild Condition="'$(CopyModOnBuild)' == ''">true</CopyModOnBuild>
+        <RunPckExport Condition="'$(RunPckExport)' == ''">true</RunPckExport>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all"/>
+        <PackageReference Include="STS2.RitsuLib" Version="0.6.18" GeneratePathProperty="true"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="0Harmony" HintPath="$(Sts2DataDir)\0Harmony.dll" Private="true"/>
+        <Reference Include="sts2" HintPath="$(Sts2DataDir)\sts2.dll" Private="false"/>
+        <Reference Include="JmcModLib" HintPath="$(Sts2Dir)\Mods\JmcModLib\JmcModLib.Runtime.dll" Private="false"/>
+        <Reference Include="JmcModLib" HintPath="$(Sts2Dir)\Mods\JmcModLib\JmcModLib.Runtime.dll" Private="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove=".godot/**;.idea/**;.vs/**;bin/**;obj/**"/>
+        <EmbeddedResource Remove=".godot/**;.idea/**;.vs/**;bin/**;obj/**"/>
+        <None Remove=".godot/**;.idea/**;.vs/**;bin/**;obj/**"/>
+
+        <None Include="TeamRevive.json"/>
+        <None Include="project.godot"/>
+        <None Include="export_presets.cfg"/>
+        <None Include="local.props"/>
+        <None Include="localization/**"/>
+        <None Include="docs/**"/>
+    </ItemGroup>
+
+    <Target Name="ValidateSts2GameInstall" BeforeTargets="ResolveAssemblyReferences">
+        <Error Condition="!Exists('$(Sts2DataDir)\sts2.dll')"
+               Text="Could not find sts2.dll under '$(Sts2DataDir)'. Set Sts2Dir in local.props."/>
+    </Target>
+
+    <Target Name="CopyMod" AfterTargets="Build" Condition="'$(CopyModOnBuild)' != 'false'">
+        <MakeDir Directories="$(ModOutputDir)"/>
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModOutputDir)"/>
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json" DestinationFolder="$(ModOutputDir)"/>
+        <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ModOutputDir)"
+              Condition="Exists('$(TargetDir)$(TargetName).pdb')"/>
+        <Copy SourceFiles="$(ModPckPath)" DestinationFolder="$(ModOutputDir)"
+              Condition="Exists('$(ModPckPath)')"/>
+    </Target>
+
+    <Target Name="ExportPCK" AfterTargets="Build" Condition="'$(RunPckExport)' == 'true' and '$(STS2_SKIP_PCK_EXPORT)' != '1'">
+        <Error Condition="'$(GodotExe)' == '' or !Exists('$(GodotExe)')"
+               Text="GodotExe is required for PCK export. Set it in local.props or build with /p:RunPckExport=false."/>
+        <MakeDir Directories="$(ModOutputDir)"/>
+        <Exec WorkingDirectory="$(MSBuildProjectDirectory)"
+              Command="&quot;$(GodotExe)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --export-pack &quot;$(GodotExportPreset)&quot; &quot;$(ModPckPath)&quot;"
+              EnvironmentVariables="STS2_SKIP_PCK_EXPORT=1"/>
+    </Target>
+</Project>
