@@ -39,6 +39,15 @@
 工具链路径由各项目 `local.props`（不入库）或环境变量指定，仓库内不写死任何本机路径。
 工作区路径含空格，命令请加引号。
 
+> **NuGet 包源**：`NuGet.Config` 把包源固定为 `nuget.azure.cn`（Azure 中国镜像），
+> 在中国大陆网络下更稳定，其他地区可能较慢或无法访问。如有问题，可本地改用官方源
+> `https://api.nuget.org/v3/index.json`，或直接删除该文件以使用默认源。
+>
+> **解决方案文件**：`STS2Mods.sln` 目前只收录了 `RelicTrade`；`TeamRevive` 可直接用它的
+> `.csproj` 构建（`dotnet build src/TeamRevive/TeamRevive.csproj`）。两者均为
+> `Godot.NET.Sdk/4.5.1` + `net9.0`。另注意该 sln 的 `Release` 配置映射到项目的 `Debug`，
+> 正式发布请走 Godot 导出，不要依赖 sln 的 Release。
+
 ## 版本与发布
 
 - 版本管理用 **commit + tag**，`src/<ModName>/` 是源码唯一位置。
