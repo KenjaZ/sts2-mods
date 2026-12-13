@@ -11,7 +11,7 @@
 | 项目 | 类型 | 说明 |
 |---|---|---|
 | [`src/RelicTrade/`](src/RelicTrade/README.md) | Mod | 遗物交易。已发布 0.1.0，创意工坊 `3854831833` |
-| [`src/TeamRevive/`](src/TeamRevive/README.md) | Mod | 战斗中复活队友。开发中，尚未发布 |
+| [`src/TeamRevive/`](src/TeamRevive/README.md) | Mod | 战斗中复活队友。已发布 0.1.0，创意工坊 `3855579090` |
 | [`src/TestPilot/`](src/TestPilot/README.md) | 测试组件 | 游戏内"眼手"原语：读状态、点击、出牌、卡面预览、截图 |
 
 每个项目的构建方式、依赖与已知问题以该项目 `README.md` 与 `docs/development/handoff.md` 为准。
@@ -52,10 +52,12 @@
 ## 版本与发布
 
 - 版本管理用 **commit + tag**，`src/<ModName>/` 是源码唯一位置。
-- 工坊发布成功后打附注标签，标签带工坊 ID：
+- 工坊发布成功后打附注标签。仓库含多个 Mod，**标签按 Mod 分命名空间**（`<ModName>/v<version>`），
+  说明里带工坊 ID：
 
   ```text
-  v0.1.0  RelicTrade 0.1.0, workshop 3854831833
+  RelicTrade/v0.1.0   RelicTrade 0.1.0, workshop 3854831833
+  TeamRevive/v0.1.0   TeamRevive 0.1.0, workshop 3855579090
   ```
 
 - 发布与改可见性属于对外操作，需明确授权后执行。
