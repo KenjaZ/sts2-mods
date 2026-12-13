@@ -58,7 +58,7 @@ src/TeamRevive/
 │  │  ├─ DownedRules.cs             纯函数：衰减、倍率、惩罚、取整（可单测）
 │  │  ├─ DownedService.cs           战斗开始挂守卫、倒地/扣条/衰减/复活/真死流程
 │  │  ├─ ReviveCountPower.cs        本场复活次数 buff
-│  │  ├─ TeamReviveSettings.cs      配置（v1 为静态字段，后续接 JmcModLib）
+│  │  ├─ TeamReviveSettings.cs      配置（静态字段 + JmcModLib 设置页）
 │  │  └─ UiRefresh.cs               强制刷新血条 UI
 │  ├─ Patches/
 │  │  ├─ CardTargetPatch.cs         CardModel.IsValidTarget：允许单体牌指向倒地队友
@@ -300,9 +300,11 @@ public override Task AfterCurrentHpChanged(Creature creature, decimal delta)
 |---|---|---|
 | 启用本 Mod | 开 | 总开关；关闭时死亡拦截全部失效 |
 | **复活条下限为 1** | **开** | 关掉后：条每回合仍至少衰减 1，衰减到 0 即**真死**，走原版死亡流程 |
-| 每回合衰减比例 | 25 | 0–50，步进 5 |
+| 每回合衰减比例 | 25 | 0–100，步进 1 |
+| **多人伤害缩放** | **开** | 关闭后 3/4 人攻击/派生灾厄按原值；直接毒/灾厄本来就不缩放 |
+| 复活上限惩罚百分比 | 50 | 0–100，步进 1；第 n 次倒地上限 = 最大生命 × ((100-p)/100)^n |
 
-> v1 这三个是 `TeamReviveSettings` 的静态字段（默认值即正式默认）；接 JmcModLib 设置页时只换读写入口，玩法代码不动。
+> 以上五项均由 `TeamReviveSettings` 注册到 JmcModLib；默认值即正式默认，设置页修改后静态字段即时生效。
 
 ## 15. 分阶段实施
 
@@ -329,7 +331,7 @@ public override Task AfterCurrentHpChanged(Creature creature, decimal delta)
 
 ## 18. 实现状态（2026-12-13）
 
-v0.1.0-test 已编译（0 warning / 0 error）并部署到游戏 `Mods\TeamRevive\`；2/3/4 人 TestPilot 与 Steam 联机均已实测。
+v0.1.0 已编译（0 warning / 0 error）并部署到游戏 `Mods\TeamRevive\`；2/3/4 人 TestPilot 与 Steam 联机均已实测。
 
 | 架构条目 | 状态 |
 |---|---|

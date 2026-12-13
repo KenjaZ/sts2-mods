@@ -5,6 +5,8 @@
 
 ## 1. 观测口（已内置）
 
+> 说明：`TeamReviveCode/Testing/TestPilotLink.cs` 是测试期组件，**正式版已移除**；以下为测试期记录。
+
 `TeamReviveCode/Testing/TestPilotLink.cs` 用**反射**调用 `TestPilot.Api.RegisterState`，**不引用 `Sts2Bridge.dll`**：
 
 - 测试期 bridge 在 → 登记状态，可用 `query {"what":"states"}` 读取；
@@ -70,6 +72,8 @@ Start-TestCopy -ClientId 1002 -Role join
 
 ## 6. 日志
 
+> 正式版已删除独立战斗日志与逐回合诊断日志；以下为测试期记录。
+
 ```text
 %APPDATA%\SlayTheSpire2\logs\godot.log
 ```
@@ -118,3 +122,6 @@ Start-TestCopy -ClientId 1002 -Role join
 - **A12 3/4 人轮（2026-12-13，历史）**：3 人毒 aim5/实际2、灾厄 aim66/实际33；4 人毒 aim5/实际1、灾厄 aim66/实际22；攻击牌缩放仍通过。后续毒/灾厄改版决定直接不缩放，本记录仅作历史，现行见下条。
 - **毒/灾厄改版轮（2026-12-13）**：直接毒/灾厄不缩放；毒原生 tick 扣条；毒打空正常复活并清除毒/灾厄；触媒不额外触发；攻击附带灾厄=攻击值。证据 `out/TeamRevive/2026-12-13-poison-rework/`。
 - **E1/J3（用户联机）**：E1 妖精瓶优先✅；J3 客机本地表现一致✅。
+- **F5（用户确认）**：F5 包含 F7/F9/F11，视为通过；F8 代码判定。
+- **H1/H3/H4（2026-12-13）**：Myte 对 1002 塞 2 张 TOXIC 全部 `card_blocked`，1001 正常获得；动画/回合正常；`TUTOR` 选中 STRIKE 后 `card_blocked`，未进手牌、未卡回合。证据 `out/TeamRevive/2026-12-13-h1-h3-h4/`。
+- **JMC 设置参数（2026-12-13）**：Decay=0 不衰减；MultiplayerScaling=false 时 3 人 Strike 6 点扣 6；RevivePenalty=0 时第二次倒地仍 80/80。修复 `ModRegistry.Register` 必须立即完成（false），否则 Config 特性不会被扫描。证据 `out/TeamRevive/2026-12-13-settings/`。

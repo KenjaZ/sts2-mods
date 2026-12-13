@@ -1,0 +1,85 @@
+[b]Team Revive — 队友倒下，也能再战[/b]
+
+[b]Team Revive[/b] 为《杀戮尖塔 2》联机模式加入“濒死复活”机制：队友 HP 归 0 时不会直接退场，而是留下一条会随回合衰减的紫色复活条。其他队友可以用单体攻击、中毒或灾厄牌击破复活条，把倒下的队友重新拉回战斗。
+
+复活后的队友会恢复一定生命，并获得一次额外回合；但每次复活都会让下一次复活条的上限更低。是尽快救起，还是先处理场面，由队伍自己决定。
+
+[b]玩法与机制[/b]
+
+[list]
+[*][b]倒地不立即死亡[/b]：队友 HP 归 0 后进入濒死，HP 锁在 1，血条替换为紫色复活条。
+[*][b]三种救援方式[/b]：单体攻击、毒、灾厄。攻击伤害按队伍人数缩放；毒会原生挂在倒地队友身上，在倒地者回合开始时按毒层数扣条；灾厄立即扣条。
+[*][b]复活条衰减[/b]：每个我方回合开始时，复活条上限按设置比例下降；拖得越久，救起后的血量越低。
+[*][b]复活惩罚[/b]：每次倒地都会让下一次复活条上限按设置比例降低；默认 50%，可调 0–100%。
+[*][b]复活奖励[/b]：击破复活条后，队友按当前上限恢复 HP，获得一次额外回合，并清除毒和灾厄。
+[*][b]多人协作[/b]：支持 2–4 人联机；所有玩家需要使用相同版本的 Mod 和依赖。
+[/list]
+
+[b]可调参数（JmcModLib）[/b]
+
+[list]
+[*]每回合衰减百分比
+[*]多人伤害缩放开关
+[*]复活上限惩罚百分比
+[*]复活条下限开关
+[/list]
+
+[b]依赖[/b]
+
+[list]
+[*]STS2-RitsuLib >= 0.6.18
+[*]JmcModLib >= 1.10.0
+[/list]
+
+[b]兼容性[/b]
+
+[list]
+[*]游戏版本：Slay the Spire 2 v0.115.0
+[*]联机要求：所有玩家使用同一版本 Team Revive，且 Mod 列表一致。
+[/list]
+
+感谢测试和反馈的朋友。祝你们在尖塔里少倒几次，倒了也有人拉。
+
+[hr][/hr]
+
+[b]Team Revive — downed teammates get a second chance[/b]
+
+[b]Team Revive[/b] adds a "downed revive" mechanic to Slay the Spire 2 co-op. When a teammate's HP hits 0 they no longer leave the fight — instead they leave behind a purple revive bar that decays every turn. The rest of the team can break that bar with single-target attacks, Poison or Doom cards and pull the downed teammate back into combat.
+
+A revived teammate comes back with some HP and one extra turn, but every revive lowers the cap of the next revive bar. Whether to rescue right away or stabilize the fight first is up to the team.
+
+[b]Gameplay and mechanics[/b]
+
+[list]
+[*][b]Downed, not dead[/b]: at 0 HP a teammate is downed; their HP is locked at 1 and the health bar is replaced by a purple revive bar.
+[*][b]Three ways to rescue[/b]: single-target attacks, Poison and Doom. Attack damage is scaled by party size; Poison is applied natively to the downed teammate and drains the bar by its stack count at the start of their turn; Doom drains the bar immediately.
+[*][b]The bar decays[/b]: at the start of every player turn the bar's cap drops by the configured percentage — the longer you wait, the less HP the revive restores.
+[*][b]Revive penalty[/b]: each down lowers the next bar's cap by the configured percentage; 50% by default, adjustable from 0 to 100%.
+[*][b]Revive reward[/b]: breaking the bar restores HP up to the current cap, grants one extra turn and clears Poison and Doom.
+[*][b]Co-op[/b]: 2–4 players; everyone must use the same mod version and the same dependencies.
+[/list]
+
+[b]Configurable (JmcModLib)[/b]
+
+[list]
+[*]Per-turn decay percentage
+[*]Multiplayer damage scaling toggle
+[*]Revive cap penalty percentage
+[*]Revive bar lower-bound toggle
+[/list]
+
+[b]Dependencies[/b]
+
+[list]
+[*]STS2-RitsuLib >= 0.6.18
+[*]JmcModLib >= 1.10.0
+[/list]
+
+[b]Compatibility[/b]
+
+[list]
+[*]Game version: Slay the Spire 2 v0.115.0
+[*]Co-op: every player must run the same Team Revive version and the same mod list.
+[/list]
+
+Thanks to everyone who tested and gave feedback. May you fall less often in the Spire — and when you do, may someone pull you back up.
