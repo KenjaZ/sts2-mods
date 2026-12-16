@@ -2,6 +2,7 @@
 
 > 通用说明：适用于任何需要在 2–4 个独立副本里联机测试的 mod，不依赖具体 mod 的玩法。
 > 配套脚本：`src\TestPilot\scripts\multiclient.ps1`。
+> 单人测试请看：[singleplayer-setup.md](singleplayer-setup.md)。
 > 目标：**不碰真实 Steam 存档、不弹教程、不自动进旧存档、各副本 mod 集合一致、加入顺序正确**。
 
 ## 0. 一句话版本
@@ -29,7 +30,7 @@ powershell -File src\TestPilot\scripts\multiclient.ps1 -Action prepare
 
 脚本对每个 `clientId` 会：
 
-1. 从 `steam\<steamid>\profile1\saves` 拷 `progress.save`、`prefs.save` 到 `default\<id>\modded\profile1\saves`；
+1. 优先从 `steam\<steamid>\modded\profile1\saves`（Mod 模式的当前进度）拷 `progress.save`、`prefs.save` 到 `default\<id>\modded\profile1\saves`；找不到 modded 才退回 `steam\<steamid>\profile1\saves`；
 2. 删除该目录下的 `current_run.save` / `current_run.save.backup`；
 3. 不碰真实存档。
 

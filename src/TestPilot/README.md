@@ -35,14 +35,16 @@ src\TestPilot\
 | 等回合/等战斗结束 | `call wait_for {"kind":"my_turn","timeoutSeconds":20}` |
 | 药水使用/丢弃 | `call potion {"action":"use","index":0,"target":0}` |
 | 直接加状态（buff） | `call power {"id":"STRENGTH","amount":100,"target":0}` |
-| 本地化导出（给 WikiIndex） | `call locdump {"tables":"cards,relics,potions,powers,monsters,static_hover_tips,enchantments,afflictions"}` |
+| 本地化导出（给 WikiIndex） | `call locdump {"tables":"cards,relics,potions,powers,monsters,static_hover_tips,enchantments,afflictions,characters,events,ancients,acts,epochs"}` |
 | 模型元数据导出（给 WikiIndex） | `call modelinfo` |
-| 美术资源导出（给 WikiIndex） | `call assetdump {"outDir":"...","kinds":"card,relic,potion,character,monster","maxWidth":512}` |
+| 美术资源导出（给 WikiIndex） | `call assetdump {"outDir":"...","kinds":"card,relic,potion,character,monster,epoch,ancientmap,runhistory,ancientbg","maxWidth":512}` |
 | 清理残留指向/弹窗 | `call cancel` |
 | 指向目标的卡面预览数值 | `call preview_card {"handIndex":2,"ally":1}` |
 | 渲染层卡面预览（读屏） | `call aim_card {"handIndex":2,"ally":1}` |
 | 战斗冒烟 | `scenarios\combat-smoke.ps1` |
 | 断言库 | `assert\TestPilotAssert.ps1`（用法见 `assert\README.md`，离线自检 `assert\self-test.ps1`） |
+| 单人测试环境 | `scripts\singleplayer.ps1`（prepare/mods/start/run/stop/status；说明见 `docs\singleplayer-setup.md`） |
+| 多人测试环境 | `scripts\multiclient.ps1`（说明见 `docs\multiclient-setup.md`） |
 
 **bridge 只在测试时安装**：`Start-TestCopy` 会复制到 `Mods\Sts2Bridge`，`Stop-TestCopies` 会删除；
 正常游玩不会出现在模组管理里（其他 mod 正常游玩请用 release 构建）。

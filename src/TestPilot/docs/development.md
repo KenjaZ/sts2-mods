@@ -131,9 +131,9 @@ PowerShell 脚本 ──> sts2-mcp CLI ──TCP(127.0.0.1:<port>)──> Sts2Br
 | 战斗等待 | `call wait_for {"kind":"my_turn","timeoutSeconds":20}` | 可用（my_turn / turn_ended / combat_over / room / screen / idle） |
 | 药水 | `call potion {"action":"use","index":0,"target":0}` / `{"action":"discard",...}` | 可用（AnyEnemy 要目标；AnyAlly/AnyPlayer 默认自己；非指向性忽略目标；mod 放宽目标时可用 `ally`） |
 | 加状态（buff） | `call power {"id":"STRENGTH","amount":100,"target":0}` | 可用（走游戏网络化 `console power`，自动补 `_POWER`；target 为 `Creatures` 索引，玩家在前、敌人在后） |
-| 本地化导出 | `call locdump {"tables":"cards,relics,potions,powers,monsters,static_hover_tips,enchantments,afflictions"}` | 可用（当前语言 + 英文，自动恢复语言；结构 `tables[table][lang][key]`，供 WikiIndex 建索引） |
-| 模型元数据导出 | `call modelinfo` | 可用（角色/颜色、卡牌归属/稀有度/类型/费用/升级文本/关键词、遗物/药水稀有度、附魔/侵蚀名称描述；中英双语） |
-| 美术资源导出 | `call assetdump {"outDir":"...","kinds":"card,relic,potion,character,monster","maxWidth":512}` | 可用（卡图/遗物/药水图标/角色图/怪物图 PNG + manifest；按 kind 分批调用会合并 manifest） |
+| 本地化导出 | `call locdump {"tables":"cards,relics,potions,powers,monsters,static_hover_tips,enchantments,afflictions,characters,events,ancients,acts,epochs"}` | 可用（当前语言 + 英文，自动恢复语言；结构 `tables[table][lang][key]`，供 WikiIndex 建索引） |
+| 模型元数据导出 | `call modelinfo` | 可用（角色/颜色/初始数值、事件、Epoch、卡牌归属/稀有度/类型/费用/辉星/升级文本/关键词、遗物/药水稀有度、附魔/侵蚀名称描述；中英双语） |
+| 美术资源导出 | `call assetdump {"outDir":"...","kinds":"card,relic,potion,character,monster,epoch,ancientmap,runhistory,ancientbg","maxWidth":512}` | 可用（卡图/遗物/药水图标/角色图/怪物图/Epoch 图/先古地图图标/运行记录头像/先古背景 PNG + manifest；按 kind 分批调用会合并 manifest） |
 | 取消指向/弹窗 | `call cancel {"times":1}` | 可用（发 `ui_cancel`，清掉残留的指向箭头/弹窗） |
 | 出牌预览（指向目标时的卡面数值） | `call preview_card {"handIndex":2,"ally":1}` | 可用（克隆 `DynamicVars` 走 `UpdateCardPreview` 补丁链，不真实出牌、不污染手牌） |
 | 渲染层卡面预览 | `call aim_card {"handIndex":2,"ally":1}` | 可用（`NCard.SetPreviewTarget` → 读渲染文本；不移动鼠标，读完自动还原） |
@@ -256,3 +256,17 @@ mod 自己的界面不碰。每次返回 `{screen, kind, did, picked/confirmed/n
   v0.115.0 实测 23 张储君卡带星费（ALIGNMENT 2、COMET 5、DECISIONS_DECISIONS 6…），其余为 null。
 - 2026-12-13 `assetdump` 新增 `monster`：用 SubViewport 离屏渲染 `MonsterModel.CreateVisuals()` 为透明 PNG（512×512）；
   v0.115.0 实测 107 个怪物图，全量资源 1217 文件 / 138.3 MB，manifest `counts` 含 `monster`。
+- 2026-12-14 事件数据：`locdump` 增加 `events` / `ancients` / `acts` 三张表（832 / 465 / 6 key）；
+  `modelinfo` 增加 `events[]`：`{id, isAncient, act, actIndex}`（act 为 ActModel ID，如 OVERGROWTH/HIVE；
+  actIndex 为 0/1/2，共享事件为 null/-1）。v0.115.0 实测 70 个事件、其中 8 个先古之民。
+- 2026-12-14 Epoch 与先古地图：`locdump` 增加 `epochs` 表（297 key）；`modelinfo` 增加 `epochs[]`
+  （66 个：id / title / description / unlockText 中英 / chapterIndex / era / eraPosition / state / unlocked / revealed，
+  状态来自 `SaveManager.Instance.Progress.Epochs`）；`assetdump` 增加 `epoch`（66 张 RGBA）与
+  `ancientmap`（8 个图标 + 8 个 outline，RGBA），manifest counts 合并。
+- 2026-12-14 先古之民素材：`assetdump` 增加 `runhistory`（8 头像 + 8 outline，88×88 RGBA）与
+  `ancientbg`（优先导出游戏自带的完整原画 `res://images/ancients/<id>_placeholder.png`：DARV/NONUPEIPE/OROBAS/PAEL/TANX/VAKUU，
+  1024×480；NEOW/TEZCATARA 无整图，改用背景场景离屏渲染 1024×576；VAKUU 另导出 `_placeholder` / `_angry` 两张 1024×480）。
+  `kinds` 支持逗号字符串（PowerShell 下数组 JSON 会被拆坏，推荐字符串）。全量资源 1305 文件 / 158 MB。
+- 2026-12-14 单人测试环境：新增 `scripts\singleplayer.ps1` 与 `docs\singleplayer-setup.md`；
+  `prepare` 拷全解锁存档、清 `current_run*`、`fullscreen=false`；`start` 离线窗口化启动；
+  `run` 自动走 单人模式→标准模式→角色选择→确认；`status`/`prepare` 已实测，`run` 待首次实机。

@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Slay the Spire 2 offline multi-client test harness (TestPilot bridge).
@@ -59,8 +59,13 @@ $Abandon  = 'RootSceneContainer/MainMenu/Submenus/MultiplayerSubmenu/ButtonConta
 function Get-SteamSaves {
     $root = Join-Path $AppRoot 'steam'
     if (-not (Test-Path $root)) { throw "no steam profile folder: $root" }
-    Get-ChildItem $root -Directory |
-        ForEach-Object { Join-Path $_.FullName 'profile1\saves' } |
+    # 优先用 Steam 的 modded 进度（以 Mod 模式玩过的当前进度）；普通 profile1 可能停在旧版本，
+    # 拷过去会触发版本迁移，把新增内容变成"待揭示的历史节点"。找不到 modded 再退回普通 profile1。
+    $candidates = foreach ($steamId in (Get-ChildItem $root -Directory)) {
+        Join-Path $steamId.FullName 'modded\profile1\saves'
+        Join-Path $steamId.FullName 'profile1\saves'
+    }
+    $candidates |
         Where-Object { Test-Path (Join-Path $_ 'progress.save') } |
         Select-Object -First 1
 }
@@ -183,4 +188,3 @@ switch ($Action) {
     'stop'    { Invoke-Stop }
     'status'  { Invoke-Status }
 }
-
