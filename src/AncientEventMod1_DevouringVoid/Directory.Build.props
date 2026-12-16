@@ -1,0 +1,13 @@
+<Project>
+    <PropertyGroup>
+        <!--
+          本文件入库，因此不写任何本机绝对路径。
+          GodotPath 由 local.props（已 gitignore）或命令行 /p:GodotPath=... 提供。
+          Godot 版本必须是 4.5.1 mono：pck 用更新版本的 Godot 导出后游戏不会加载。
+          GodotExe 统一从 GodotPath 派生，供 csproj 的 ExportPCK 目标使用。
+        -->
+        <GodotExe Condition="'$(GodotExe)' == '' And '$(GodotPath)' != ''">$(GodotPath)</GodotExe>
+
+        <!-- sts2 自动探测失败时，在 local.props 里设置 Sts2Path 覆盖。 -->
+    </PropertyGroup>
+</Project>

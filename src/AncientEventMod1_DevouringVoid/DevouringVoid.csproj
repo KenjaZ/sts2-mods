@@ -1,0 +1,76 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+    <Import Project=".\Sts2PathDiscovery.props"/>
+    <Import Project=".\local.props" Condition="Exists('.\local.props')"/>
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <LangVersion>13.0</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>true</ImplicitUsings>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+        <RootNamespace>DevouringVoid</RootNamespace>
+        <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+        <PathMap>$(AppOutputBase)=.\</PathMap>
+        <NoWarn>$(NoWarn);MSB3270;CS0436</NoWarn>
+
+        <!--
+          机器相关路径一律不写死在本文件里。
+          Sts2Path 由 Sts2PathDiscovery.props 自动探测，或用 local.props / 命令行 /p:Sts2Path=... 覆盖。
+          GodotExe 只能由 local.props 或命令行提供。
+        -->
+        <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(Sts2Path)\data_sts2_windows_x86_64</Sts2DataDir>
+        <ModOutputDir Condition="'$(ModOutputDir)' == ''">$(Sts2Path)\mods\$(MSBuildProjectName)\</ModOutputDir>
+        <ModPckPath>$(ModOutputDir)$(MSBuildProjectName).pck</ModPckPath>
+        <GodotExportPreset Condition="'$(GodotExportPreset)' == ''">BasicExport</GodotExportPreset>
+        <CopyModOnBuild Condition="'$(CopyModOnBuild)' == ''">true</CopyModOnBuild>
+        <RunPckExport Condition="'$(RunPckExport)' == ''">true</RunPckExport>
+        <TestBuild Condition="'$(TestBuild)' == ''">false</TestBuild>
+        <DefineConstants Condition="'$(TestBuild)' == 'true'">$(DefineConstants);TEST_BUILD</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all"/>
+        <PackageReference Include="STS2.RitsuLib" Version="0.6.18" GeneratePathProperty="true"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="0Harmony" HintPath="$(Sts2DataDir)\0Harmony.dll" Private="true"/>
+        <Reference Include="sts2" HintPath="$(Sts2DataDir)\sts2.dll" Private="true"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove=".godot/**;bin/**;obj/**"/>
+        <EmbeddedResource Remove=".godot/**;bin/**;obj/**"/>
+        <None Include="docs/**;localization/**;images/**;scripts/**"/>
+        <None Include="DevouringVoid.json;project.godot;export_presets.cfg"/>
+    </ItemGroup>
+
+    <Target Name="ValidateSts2GameInstall" BeforeTargets="ResolveAssemblyReferences">
+        <Error Condition="!Exists('$(Sts2DataDir)\sts2.dll')"
+               Text="Could not find sts2.dll under '$(Sts2DataDir)'. Set Sts2Path in local.props."/>
+    </Target>
+
+    <Target Name="CopyMod" AfterTargets="Build" Condition="'$(CopyModOnBuild)' != 'false'">
+        <Message Text="Copying $(MSBuildProjectName).dll/.pdb/.json to $(ModOutputDir)" Importance="high"/>
+        <MakeDir Directories="$(ModOutputDir)"/>
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModOutputDir)"/>
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json" DestinationFolder="$(ModOutputDir)"/>
+        <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ModOutputDir)"
+              Condition="Exists('$(TargetDir)$(TargetName).pdb')"/>
+        <Copy SourceFiles="$(ModPckPath)" DestinationFolder="$(ModOutputDir)"
+              Condition="Exists('$(ModPckPath)')"/>
+    </Target>
+
+    <Target Name="ExportPCK" AfterTargets="Build" Condition="'$(RunPckExport)' == 'true'">
+        <Error Condition="'$(GodotExe)' == '' or !Exists('$(GodotExe)')"
+               Text="GodotExe is required for PCK export. Set it in local.props or build with /p:RunPckExport=false."/>
+        <MakeDir Directories="$(ModOutputDir)"/>
+        <Exec WorkingDirectory="$(MSBuildProjectDirectory)"
+              Command="&quot;$(GodotExe)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --export-pack &quot;$(GodotExportPreset)&quot; &quot;$(ModPckPath)&quot;"/>
+    </Target>
+</Project>

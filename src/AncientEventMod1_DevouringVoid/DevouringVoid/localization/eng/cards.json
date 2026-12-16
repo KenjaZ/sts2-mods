@@ -1,0 +1,6 @@
+{
+  "PARASITIC_UMBILICAL.title": "Parasitic Umbilical",
+  "PARASITIC_UMBILICAL.description": "At the end of your turn, if this is in your hand: lose {HpLoss:diff()} HP, permanently gain 1 Strength for this run. Then upgrade this card (max +2).",
+  "DEATH_RAY.title": "Death Ray",
+  "DEATH_RAY.description": "Lose 5 HP. Add {Cards:diff()} upgraded random Rare Attacks to your hand. They gain Ethereal and Exhaust, and can be played for free this turn."
+}

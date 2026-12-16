@@ -1,0 +1,6 @@
+{
+  "PARASITIC_UMBILICAL.title": "寄生脐带",
+  "PARASITIC_UMBILICAL.description": "回合结束时若仍在手中：失去 {HpLoss:diff()} 点生命值，本局永久获得 1 点力量，然后这张牌升级（最多 +2）。",
+  "DEATH_RAY.title": "死光",
+  "DEATH_RAY.description": "失去 5 点生命值。将 {Cards:diff()} 张升级的随机稀有攻击牌加入你的手牌，它们获得虚无和消耗，且本回合可免费打出。"
+}

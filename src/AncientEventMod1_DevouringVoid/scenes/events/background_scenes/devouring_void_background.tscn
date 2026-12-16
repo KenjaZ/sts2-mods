@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://images/bg_devouring_void.png" id="1_bg"]
+
+[node name="DevouringVoidBackground" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fill" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = -600.0
+offset_top = -400.0
+offset_right = 2800.0
+offset_bottom = 1600.0
+mouse_filter = 2
+color = Color(0.043, 0.027, 0.075, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -118.65
+offset_top = -111.69
+offset_right = 2038.65
+offset_bottom = 1101.8
+mouse_filter = 2
+texture = ExtResource("1_bg")
+expand_mode = 1
+stretch_mode = 6
