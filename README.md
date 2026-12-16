@@ -12,6 +12,7 @@
 |---|---|---|
 | [`src/RelicTrade/`](src/RelicTrade/README.md) | Mod | 遗物交易。已发布 0.1.0，创意工坊 `3854831833` |
 | [`src/TeamRevive/`](src/TeamRevive/README.md) | Mod | 战斗中复活队友。已发布 0.1.0，创意工坊 `3855579090` |
+| [`src/AncientEventMod1_DevouringVoid/`](src/AncientEventMod1_DevouringVoid/README.md) | Mod | 先古事件 mod1「虚空噬灭 / Void Devourer」：9 件先古遗物、2 张新卡、1 种附魔。开发中，未发布 |
 | [`src/TestPilot/`](src/TestPilot/README.md) | 测试组件 | 游戏内"眼手"原语：读状态、点击、出牌、卡面预览、截图 |
 
 每个项目的构建方式、依赖与已知问题以该项目 `README.md` 与 `docs/development/handoff.md` 为准。

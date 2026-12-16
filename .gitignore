@@ -59,10 +59,12 @@ __pycache__/
 *.pyc
 
 # ===== 本地自用、不上传公开仓库（2026-12-13 结构收缩） =====
-# 公开仓库只承载 Mod 源码（src/RelicTrade、src/TeamRevive）与测试组件（src/TestPilot）。
+# 公开仓库只承载 Mod 源码（src/RelicTrade、src/TeamRevive、src/AncientEventMod1_DevouringVoid）与测试组件（src/TestPilot）。
 src/ModUpload/
 src/WikiIndex/
 /工作区项目必读须知.md
 /Git管理手册.md
 # 锚定根目录：否则会误伤 src/<Mod>/docs/
 /docs/
+# 根级图片生成草稿（2026-12-16）：不属于任何项目，与项目 docs/art 大量重复
+/images/
