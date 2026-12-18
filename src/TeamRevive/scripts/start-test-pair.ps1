@@ -1,10 +1,10 @@
-# Start the TeamRevive co-op test pair: host lobby first, then joiner.
+﻿# Start the TeamRevive co-op test pair: host lobby first, then joiner.
 #
 # Flow (mirrors RelicTrade's start-local-both.bat, but without manual key presses):
 #   1. install bridge if missing
 #   2. start host 1001 (--fastmp=host) and walk it to the character-select lobby
 #   3. only then start joiner 1002 (--fastmp=join) so the join cannot time out
-#   4. print the bridge ports; the caller confirms characters via sts2-mcp
+#   4. print the bridge ports; the caller confirms characters via tp
 #
 # Usage: .\scripts\start-test-pair.ps1 [-Restart]
 
@@ -121,4 +121,4 @@ Write-Host 'both copies are on the character-select screen:'
 Write-Host ("  host {0}  pid={1} port={2}" -f $hostInst.clientId, $hostInst.pid, $hostInst.port)
 Write-Host ("  join {0}  pid={1} port={2}" -f $joinInst.clientId, $joinInst.pid, $joinInst.port)
 Write-Host ''
-Write-Host 'next: confirm both characters (sts2-mcp plan with ConfirmButton on 1001 and 1002), then start testing.'
+Write-Host 'next: confirm both characters (tp plan with ConfirmButton on 1001 and 1002), then start testing.'

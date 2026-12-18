@@ -12,6 +12,9 @@
 [*][b]复活条衰减[/b]：每个我方回合开始时，复活条上限按设置比例下降；拖得越久，救起后的血量越低。
 [*][b]复活惩罚[/b]：每次倒地都会让下一次复活条上限按设置比例降低；默认 50%，可调 0–100%。
 [*][b]复活奖励[/b]：击破复活条后，队友按当前上限恢复 HP，获得一次额外回合，并清除毒和灾厄。
+[*][b]多段攻击[/b]：整张牌结算期间目标保持倒地，牌结束后统一复活，后续攻击段不会打在已复活队友身上。
+[*][b]受击反应防护[/b]：倒地目标不会触发荆棘、火焰屏障等“受到攻击时”Power 的反伤；复活后恢复原版反应。
+[*][b]宠物兼容[/b]：倒地时只清理会重定向救援伤害的 Osty/Wuppy 宠物，不会误杀 PaelsLegion、Byrdpip 等宠物，避免回合卡死。
 [*][b]多人协作[/b]：支持 2–4 人联机；所有玩家需要使用相同版本的 Mod 和依赖。
 [/list]
 
@@ -23,6 +26,8 @@
 [*]复活上限惩罚百分比
 [*]复活条下限开关
 [/list]
+
+联机时以上设置以主机为准；主机开局后本局锁定，客机的本地配置不会被覆盖。
 
 [b]依赖[/b]
 
@@ -56,6 +61,9 @@ A revived teammate comes back with some HP and one extra turn, but every revive 
 [*][b]The bar decays[/b]: at the start of every player turn the bar's cap drops by the configured percentage — the longer you wait, the less HP the revive restores.
 [*][b]Revive penalty[/b]: each down lowers the next bar's cap by the configured percentage; 50% by default, adjustable from 0 to 100%.
 [*][b]Revive reward[/b]: breaking the bar restores HP up to the current cap, grants one extra turn and clears Poison and Doom.
+[*][b]Multi-hit attacks[/b]: the target stays down for the whole card, then revives once after the card finishes, so later hits cannot land on a revived teammate.
+[*][b]On-hit reactions[/b]: a downed target does not trigger "when attacked" powers such as Thorns or Flame Barrier; vanilla reactions return after revival.
+[*][b]Pet compatibility[/b]: when downed, only Osty/Wuppy (which redirect rescue damage) are removed; PaelsLegion, Byrdpip and similar pets stay, preventing a stuck turn from a missing pet.
 [*][b]Co-op[/b]: 2–4 players; everyone must use the same mod version and the same dependencies.
 [/list]
 
@@ -67,6 +75,8 @@ A revived teammate comes back with some HP and one extra turn, but every revive 
 [*]Revive cap penalty percentage
 [*]Revive bar lower-bound toggle
 [/list]
+
+In multiplayer these settings follow the host; they are locked for the run and the host never overwrites a client's local JMC config.
 
 [b]Dependencies[/b]
 

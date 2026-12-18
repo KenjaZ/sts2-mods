@@ -5,11 +5,11 @@ Slay the Spire 2 联机 Mod：**战斗中队友倒地后可被救起**。队友 
 - Mod id：`TeamRevive`
 - 显示名：`Team Revive`
 - 中文名：濒死复活
-- 版本：`0.1.0`（正式版；2026-12-13 2/3/4 人实测通过复活/毒/灾厄/JMC 参数）
+- 版本：`0.1.2`（正式版；修复倒地时误杀 PaelsLegion 等宠物导致回合卡死）
 - 依赖：`STS2-RitsuLib 0.6.18`、`JmcModLib 1.10.0+`（设置页）
 - 目标游戏版本：0.115.0
-- 工坊：`3855579090`（标题「战斗复活 TeamRevive」，`public`）
-- 当前 `dist` 正式包已移除 TestPilot 和独立战斗日志；若工坊条目仍是早期构建，请用当前包更新。
+- 工坊：`3855579090`（标题「战斗复活 TeamRevive」，`public`；2026-12-17 已更新到 0.1.2）
+- 正式包已移除 TestPilot 和独立战斗日志；工坊条目已同步为当前 0.1.2 构建。
 
 ## 设置（JmcModLib）
 
@@ -20,6 +20,8 @@ Slay the Spire 2 联机 Mod：**战斗中队友倒地后可被救起**。队友 
 - **每回合衰减百分比**：`0–100`，默认 `25`，步进 `1`。
 - **多人伤害缩放**：开关，默认开；关闭后 3/4 人攻击按原值扣救援条。
 - **复活上限惩罚百分比**：`0–100`，默认 `50`；每多倒地一次，下一次复活条上限按该比例降低。
+
+联机时五项设置以主机开局快照为准，一局内锁定；客机本地 JMC 配置不会被覆盖。客机收不到主机设置或主机广播失败时按 Mod 关闭处理（fail-closed）。
 
 ## 先读什么
 
@@ -33,7 +35,7 @@ Slay the Spire 2 联机 Mod：**战斗中队友倒地后可被救起**。队友 
 ## 手动安装包
 
 ```text
-dist\TeamRevive-v0.1.0.zip   ← 当前正式发布
+dist\TeamRevive-v0.1.2.zip   ← 当前正式发布
 └─ TeamRevive\
    ├─ TeamRevive.json      Mod 清单（依赖 RitsuLib ≥0.6.18、JmcModLib ≥1.10.0）
    ├─ TeamRevive.dll
@@ -90,7 +92,7 @@ $env:DOTNET_ROOT = "$root\tools\dotnet"
 
 ## 当前状态
 
-0.1.0 正式版，主功能已冻结。2/3/4 人复活、毒/灾厄、H 组塞牌、Osty/ByrdSwoop、JMC 参数均已实测；完整矩阵见 [test-plan.md](docs/development/test-plan.md)。
+0.1.2 正式版，主功能已冻结。2/3/4 人复活、毒/灾厄、H 组塞牌、Osty/ByrdSwoop、JMC 参数、主机权威设置、多段攻击延迟复活、倒地受击 Power 防护均已实测；修复倒地时只清理会重定向伤害的 Osty/Wuppy 宠物，保留 PaelsLegion/Byrdpip/Byrdine 等宠物。完整矩阵见 [test-plan.md](docs/development/test-plan.md)。
 
 正式包不包含 TestPilot、独立战斗日志或逐回合诊断日志；只保留启动和异常路径的少量日志。
 
