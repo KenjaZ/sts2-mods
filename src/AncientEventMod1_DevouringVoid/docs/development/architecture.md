@@ -254,15 +254,13 @@ DeathRay : CardModel
 
 ```text
 SupergravityCore : RelicModel
-    常量 MaxReplaysPerCombat = 20
+   常量 MaxReplaysPerCombat = 20
     Queue<CardModel> _pendingReplays          // 已 CreateDupe 好的复制牌
-    List<(CardModel Source, Creature Target)> _blockBreakTriggered   // 2026-12-16：已按「击破格挡」入队过的 牌/目标
     int _replaysThisCombat; bool _flushing
 
     AfterDeath(ctx, creature, source, wasRemovalPrevented, deathAnimLength):
         if wasRemovalPrevented || source is null || source.Owner != Owner || source.Type != Attack: return
         if !creature.IsEnemy: return
-        if _blockBreakTriggered 含 (source, creature): return   // 破盾+击杀只算一次
         var enemies = source.CombatState.HittableEnemies; if enemies.Count == 0: return   // 无存活敌人不触发
         if _replaysThisCombat + _pendingReplays.Count >= 20: return
         _pendingReplays.Enqueue(source.CreateDupe(Owner))   // 击杀当下复制（此时 source 在 Play 堆，CreateClone 才合法）
@@ -271,8 +269,6 @@ SupergravityCore : RelicModel
     AfterDamageGiven(ctx, dealer, result, props, target, cardSource):   // 2026-12-16 击破格挡
         if !result.WasBlockBroken || !target.IsEnemy: return
         if cardSource is null || cardSource.Owner != Owner || cardSource.Type != Attack: return
-        if _blockBreakTriggered 含 (cardSource, target): return
-        _blockBreakTriggered.Add((cardSource, target))
         // 与击杀共用 TryEnqueueReplay：HittableEnemies 检查、上限、CreateDupe + Flash
         TryEnqueueReplay(cardSource)
 
@@ -285,7 +281,7 @@ SupergravityCore : RelicModel
             await CardCmd.AutoPlay(ctx, replay, null)         // AnyEnemy 由 AutoPlay 随机选存活敌人
         finally _flushing = false
 
-    BeforeCombatStart / AfterCombatEnd: 清空队列与 _blockBreakTriggered、次数归零、_flushing=false
+    BeforeCombatStart / AfterCombatEnd: 清空队列、次数归零、_flushing=false
 ```
 
 - 为什么用 `AfterCardPlayedLate` 而不是在 `AfterDeath` 里打（R1）：击杀/死亡/战斗结束序列中不应嵌套打牌。
@@ -295,7 +291,7 @@ SupergravityCore : RelicModel
 - 目标传 `null`：`CardCmd.AutoPlay` 对 `AnyEnemy` 从 `CombatState.HittableEnemies` 用 run RNG 随机选目标；
   `AllEnemies` / `RandomEnemy` 走牌自身逻辑。
 - 带"重放"的牌（`PlayCount > 1`，如被噬灭的牌）用 `cardPlay.IsLastInSeries` 等最后一次结算完再开始重放，避免打断牌自身重放顺序。
-- **击破格挡（2026-12-16）**：不用 `AfterBlockBroken`，因为它只有 `breaker` 生物、拿不到攻击牌 `cardSource`；改用 `AfterDamageGiven` 的 `DamageResult.WasBlockBroken` + `cardSource`。`AfterDamageGiven` 在 `CreatureCmd.Damage` 的结果循环里、`Kill` 之前调用；所以同击的「破盾+击杀」需要 `_blockBreakTriggered` 记录，`AfterDeath` 看到同 `(source, target)` 时跳过，保证一次。
+- **击破格挡（2026-12-16，实测后修正）**：不用 `AfterBlockBroken`，因为它只有 `breaker` 生物、拿不到攻击牌 `cardSource`；改用 `AfterDamageGiven` 的 `DamageResult.WasBlockBroken` + `cardSource`。`AfterDamageGiven` 在 `CreatureCmd.Damage` 的结果循环里、`Kill` 之前调用；**不做去重**：同一次攻击同时破盾并击杀时 `AfterDamageGiven` 与 `AfterDeath` 都入队（共 2 次重放）；多段攻击先破盾后击杀、全体攻击对每个目标/事件都分别触发。重放是新的复制牌，若再满足条件会继续连锁；直到 20 次上限。
 - 上限：**每场战斗 20 次**（常量），达到后清空队列；`BeforeCombatStart` / `AfterCombatEnd` 都复位。
 - 击杀来源：`source.Owner == Owner && source.Type == Attack` 且 `source` 不是被阻止的死亡；非攻击牌、遗物/能力来源不触发。
 
@@ -511,6 +507,131 @@ override Task AfterModifyingPowerAmountReceived(PowerModel power)
 
 > 注意：`Status` / `Flash()` 都是**遗物模型自己的状态**，由遗物钩子置位/触发；
 > 不要让卡牌或附魔去替遗物做（否则遗物收不到钩子，也不会闪）。
+
+### 4.11 强制开关：Act3 先古（主机权威同步）
+
+```text
+DevouringVoidSettings（Entry.Initialize 调用 RegisterSettingsPage）
+    ├─ RitsuLibFramework.RegisterModSettings(ModId, page => ...)
+    ├─ AddSection("features").AddToggle("force_act3_ancient", label, binding, description)
+    ├─ binding = ModSettingsBindings.Callback<bool>(..., getter, setter, Save, SaveScope.Global)
+    ├─ 持久化：user://DevouringVoid/settings.txt（"true"/"false"，默认 false；启动时 eager load）
+    └─ ShouldForceAct3Ancient:
+          Client → hostSyncedForce（只认主机广播）
+          Host   → localForce && !hostSyncFailed
+          Single → localForce
+
+ForceAncientHostSync
+    RitsuLibSidecarSyncMessages.Descriptor(ForceAncientSyncMessage { bool Enabled })
+      ModuleId=DevouringVoid, MessageKey="force_act3_ancient"
+      ShouldBuffer=false, Mode=Reliable, FailurePolicy=Required,
+      BroadcastScope=AllConnectedPeers, DispatchLocalOnBroadcast=false, ShouldBroadcast=false
+    BroadcastHostForce(lobby.NetService, host local setting)   // host only
+
+Patches
+    StartRunLobby.BeginRunForAllPlayers Prefix (only Host):
+        BeginHostRunSync()
+        if !BroadcastHostForce(...): MarkHostSyncFailed()   // 同步失败则主机也不强制，避免单边
+    StartRunLobby.InitializeFromMessage Prefix (client join):
+        ResetHostSync()                                      // 清掉上一局/大厅的值
+    [HarmonyPatch(typeof(ActModel), "GenerateRooms",
+        new[] { typeof(Rng), typeof(UnlockState), typeof(bool), typeof(bool) })]
+    Postfix(ActModel act):
+        if ShouldForceAct3Ancient && act.Index == 2:
+            act.GetRoomsDebug().Ancient = ModelDb.AncientEvent<DevouringVoid>()
+```
+
+- RitsuLib 0.6.18 的模组设置页入口是 `RitsuLibFramework.RegisterModSettings`；值绑定用 `ModSettingsBindings.Callback`，设置页中显示为开关（`ModSettingsToggleControl`）。
+- **构建范围**：`DevouringVoidSettings.cs`、`ForceAncientHostSync.cs`、`ForceAncientSettingPatch.cs` 与 Entry 的注册调用保留在 1.0.1+ 发布构建中；开关属于可用的功能，不是测试脚手架。调试 Info 日志与摄影用 console 命令仍不包含在发布构建。
+- `ActModel.GenerateRooms` 末尾会把先古 roll 到 `_rooms.Ancient`；postfix 在之后覆盖即可。`RoomSet.Ancient` 有公开 setter，`GetRoomsDebug()` 返回该 `RoomSet`。
+- **时机限制**：`RunManager.GenerateRooms` 在开新局时一次性为所有幕生成房间（含先古）；所以开关只对**开新局**生效，已有 run 不追溯。关闭时走原版随机池（本模组仍按正常概率出现）。
+- **主机权威（2026-12-16 晚实现，参考 RelicTrade 的 Sidecar 广播）**：`LobbyBeginRunMessage` 本身不含本开关/Ancient；我们在 `StartRunLobby.BeginRunForAllPlayers` 之前，用 RitsuLib Sidecar 按 `AllConnectedPeers` 广播主机的开关值。客户端在 `InitializeFromMessage` 时清空旧值，收到广播后只采用主机值；`GenerateRooms` postfix 在客户端不再读本地 `settings.txt`。广播用 `Required`；若主机不能发到所有玩家，主机也放弃本次强制，避免单边。
+- **单机/多人**：单机仍由本地开关决定；多人主机用主机值，客户端本地开关只影响单人。广播在 `LobbyBeginRunMessage` 之前发出；实测客户端日志为 `host sync received` → `generate role=Client local=False force=True`，且在 `Received LobbyBeginRunMessage` 之前。
+- **限制**：只覆盖开局时已连接的玩家；开局后才加入/重连的玩家不会收到这一次广播（未做 late-join 重发）。测试时同一台机器上的两个测试副本共享一个 `user://DevouringVoid/settings.txt`，通过“先启动主机并缓存、再改文件启动客户端”制造了 host/client 本地值不同的场景。
+- 实测（2026-12-16 晚，`2026-12-16-host-sync`）：单机 on → 第 3 幕 `EVENT.DEVOURING_VOID_EVENT_DEVOURING_VOID`；2 人 host on/client local off → 主机与客户端均强制，客户端日志 `local=False force=True`；2 人 host off/client local on → 主机与客户端均不强制，客户端日志 `local=True force=False`。测试后开关恢复 false，游戏已停止。
+
+**第二问号事件开关（1.1.0，正式功能）**
+
+- 设置项 `force_second_unknown_event` 也在 `AddSection("features")` 中，默认关闭；与 Act3 开关共用同一 DTO/广播（`ForceAncientSyncMessage` 新增 `ForceSecondUnknown`），客户端仍只采用主机值。
+- 不改地图拓扑。`UnknownMapPointOdds.Roll` prefix 在本幕先前未知房间数为 1（即第二个 `?`）且目标事件 `IsAllowed` 时返回 `RoomType.Event`；`ActModel.PullNextEvent` prefix 在相同条件下直接返回本幕目标（Act1 `MadCultist` / Act2 `ArchaeologicalRuins`）并记入 `VisitedEventIds`。
+- 第一个 `?` 若也解析成事件，`PullNextEvent` prefix 会把目标事件移到 `events` 列表末尾，避免在第二个 `?` 前被消耗；Act2 仍检查所有玩家 `IsAllowed`。开关关闭时两个 patch 都直接放行原版逻辑。
+
+---
+
+### 4.12 第二阶段事件/卡/遗物（2026-12-18 已实现并实测主流程）
+
+> 设计口径以 [../gameplay/phase-2-design.md](../gameplay/phase-2-design.md) 为准；本节只记录实现映射与引擎事实。
+
+**事件注册与出现**
+
+- 两个事件继承 `ModEventTemplate`；注册用 `ModContentRegistry.RegisterActEvent<Overgrowth, MadCultist>()` / `RegisterActEvent<Hive, ArchaeologicalRuins>()`（原版 Act1/Act2 类型）。
+- **每局一次**不需要自建状态：`ActModel.PullNextEvent` 会调用 `RoomSet.EnsureNextEventIsValid`，后者跳过 `runState.VisitedEventIds` 中已见过的事件；`PullNextEvent` 成功后把事件 id 加入 `VisitedEventIds`。所有随机事件都按这个机制走。
+- 每个已进入的事件会按玩家创建独立的 `EventModel` 实例（`Owner` 分别指向各玩家）；逻辑必须用 `Owner` / `player` 过滤，不能写死本地玩家。
+- **背景/立绘**：原版普通事件 `eventbg` 是 1024×481（约 2.13:1）；本阶段统一 2K 16:9。Act1/Act2 均走 **`ModEventTemplate.AssetProfile.InitialPortraitPath`**（`res://images/bg_mad_cultist.png` / `bg_archaeological_ruins.png`，2048×1152），由默认事件布局的 `Portrait` 全屏显示；不需要自定义 `BackgroundScenePath`，也不需要复制默认布局场景。`eventbg` 的 2.13:1 仅作原版参照。
+- Act2「考古遗迹」的前置：`IsAllowed(IRunState)` 检查每名玩家至少 2 张 `Type` 为 `Attack`/`Skill`/`Power` 的牌（0/X 费也算，类型之外不过滤）；不足时事件不进入事件池。Act1 无整事件门槛；无移除牌只禁用倾听选项。
+
+**Act1「癫狂教徒」倾听（随机移除并显示动画）**
+
+- 参考 `SlipperyBridge` 的循环结构，但不使用它的“非基础牌优先/预选展示”过滤；每次用 `EventModel.Rng.NextItem(牌组.Cards.Where(c => c.IsRemovable))`，然后 `CardPileCmd.RemoveFromDeck`。
+- 不调用 `HoverTipFactory.FromCard`，不显示具体牌名；不要在选项生成时预选并展示。使用事件 Rng（`EventModel.Rng`）而不是 `System.Random`。
+- 每次倾听 `CreatureCmd.Damage` 6 点（无格挡/不触发能力）并删 1 张；`RemoveFromDeck(card)` 使用原版删牌预览/动画，玩家能看到被移除的牌；事件进入 `LISTEN` 场景，显示「继续倾听 / 离开」；`SetEventState(PageDescription("LISTEN"), ...)` 继续循环，离开用 `SetEventFinished`。初始页为「倾听布道 / 夺取印记」（二选一）；若初始牌组没有可移除牌，倾听选项禁用，仍可选择夺取印记。倾听后不再出现夺取印记。
+- **夺取印记**：`CreatureCmd.LoseMaxHp` 9 + `Owner.RunState.CreateCard<UnknownBrand>(Owner)` + `CardPileCmd.Add(..., PileType.Deck)`；随后直接 `SetEventFinished` 显示 `SEIZED` 叙事，**不再额外加离开选项**，只有「继续」回地图。初始「夺取印记」选项带 `HoverTipFactory.FromCard<UnknownBrand>()`，悬停解释未知烙印。
+
+**Act2「阅读手稿」永久改牌**
+
+- 事件类 `ArchaeologicalRuins`；`IsAllowed(IRunState)` 要求每名玩家牌组至少 2 张 `Attack/Skill/Power`。初始「阅读手稿 / 伸入裂缝」二选一；两分支完成后均 `SetEventFinished(PageDescription(...))`，无额外「离开」选项，只由「继续」回地图。
+- 选牌用 `CardSelectCmd.FromDeckGeneric(Owner, new CardSelectorPrefs(prompt, 2), card => card.Type is Attack or Skill or Power)`；不要用 `FromDeckForUpgrade` / `FromDeckForRemoval`（会额外筛可升级/可移除）。
+- 永久降费：只对非 X 费且有数值基础费用的牌调用 `CardEnergyCost.SetCustomBaseCost`；读取**当前基础费用**（不要把 `Canonical` 当成升级后的当前费用）后 -1、下限 0；0 费/X 费不降费。该方法注释要求谨慎使用，实现时只对明确可降的牌调用，并验证存档读回。
+- 虚无：`card.AddKeyword(CardKeyword.Ethereal)`（牌在牌库中，持久化到实体卡牌）。两项都写回牌库；不要用 `SetThisCombat` / `SetThisTurn`。
+- 事件前置是 Act2 的 `IsAllowed`，不在选项执行时再补“发现不足 2 张”。
+- 实机：痛击 2→1、打击 1→0，两张都出现虚无；阅读完成后只显示 READ 叙事 +「继续」。
+
+**事件选项的卡牌悬停提示**
+
+- Act1「夺取印记」→ `UnknownBrand`；Act2「伸入裂缝」→ `Illusion`。
+- 统一走 `EventCardHoverTips.For<T>()`：`HoverTipFactory.FromCardWithCardHoverTips<T>()`（卡牌预览 + 关键词）+ `new HoverTip(new LocString("cards", card.Id.Entry + ".title"), card.Description)`（卡名/说明文本兜底）。
+- 实机用 TestPilot `hover` 分别验证：Act1 显示未知烙印卡牌预览 +「不能被打出」+ 卡名说明；Act2 显示幻象卡牌预览 +「永恒」「不能被打出」+ 卡名说明。不要只传单个 `FromCard<T>()`；此前该项在选项上未稳定显示。
+
+**诅咒雕像（遗物）**
+
+- 遗物继承 `ModRelicTemplate`，`RelicRarity.Event`；`AfterCardExhausted(choiceContext, card, causedByEthereal)` 中 `card.Owner == Owner` 时给 `card.AddKeyword(CardKeyword.Ethereal)`（只在本场战斗的牌实例；无需保存）。
+- 结束回合自动出牌使用 `AfterAutoPostPlayPhaseEntered(choiceContext, player)`（与 `StampedePower` / `HowlFromBeyond` 相同），**不是** `AfterSideTurnEnd`；在玩家点击结束回合后、回合末虚无清理/手牌 flush 前。过滤 `player == Owner.Player`。
+- 候选：`PileType.Exhaust.GetPile(Owner).Cards` 中 `Keywords.Contains(Ethereal)`、`Type is Attack or Skill`、`!Keywords.Contains(Unplayable)`；随机用 `Owner.RunState.Rng.CombatCardSelection.NextItem(...)`（与 Stampede 同流），然后 `CardCmd.AutoPlay(choiceContext, card, null)`。
+- 原版 AutoPlay 行为：没有额外移除/复制；带 `Exhaust` 的牌按正常规则回到消耗堆，不带消耗的牌去弃牌堆。`Eidolon` 是从消耗堆批量 `AutoPlay` 的直接先例。
+- 战斗开始时消耗堆为空（用户确认），不需要补标已有牌。
+- 实机：打出死光进入消耗堆后，结束回合自动打出死光（额外 -5 HP 并生成牌），确认 AutoPlay 链路。
+
+**幻象 / Illusion（诅咒）**
+
+- `CardType.Curse`、`CardRarity.Curse`、`CardKeyword.Eternal`、`CardKeyword.Unplayable`，无费用；`MaxUpgradeLevel = 0`；不进入卡牌池。
+- **仅在幻象被抽到时触发一次**：`AfterCardDrawn` 中检查 `card == this`，遍历当时手牌中的所有牌并随机费用；不要对其他牌被抽到的事件再随机化，也不要实现成“在手期间持续生效”。
+- 费用用 `card.EnergyCost.SetThisTurnOrUntilPlayed(RunState.Rng.CombatEnergyCosts.NextInt(4))`（与 `ConfusedPower`/`Slither` 同流），跳过 X/无固定费用牌；视觉可调 `NCard.FindOnTable(card)?.PlayRandomizeCostAnim()`。同批抽牌中幻象之后抽到的牌不受影响。记录本次添加的 `LocalCostModifier` 引用；`AfterCardChangedPiles` 检测到幻象从手牌离开（弃牌/消耗）后移除这些 modifier 并刷新费用（Q11）。
+- 实机：手牌抽到幻象后，原有手牌费用出现 0/2/3 等随机变化；HUD 显示幻象为不可打出。
+
+**未知烙印 / 吞噬烙印**
+
+- 未知烙印：`CardType.Quest` / `CardRarity.Quest` / `TargetType.None` / `Unplayable`，无费用，`MaxUpgradeLevel = 0`；参考 `Dowsing` 的任务牌模式。
+- Act2 开始时（`AfterActEntered`，`Owner.RunState.CurrentActIndex == 1`）若仍在牌库：`PlayerCmd.CompleteQuest(this)`，然后创建 `DevouringBrand`、升级该副本，再 `CardCmd.Transform(this, replacement)`；参考 `Dowsing → Abundance`。正常只产出升级版；未升级 `DevouringBrand`（1 费）保留在模型库，供战斗中被降级时使用。
+- 吞噬烙印：`CardType.Power` / `CardRarity.Event` / `TargetType.Self`；基础 1 费，升级 0 费；只作为事件/任务转化牌，不进随机牌池。
+- 能力图标：`DevouringBrandPower` 继承 `ModPowerTemplate`，`PowerAssetProfile` 的 `IconPath/BigIconPath` 指向用户提供的 `res://images/powers/devouring_brand_power.png`（1024×1024 白底去背并缩放到 256×256）；否则会落到原版 `missing_power`。
+- 能力触发：`AfterDamageGiven(choiceContext, dealer, result, props, target, cardSource)` 只在 `dealer == Owner`、`cardSource?.Type == CardType.Attack`、`target.IsEnemy` 时进入；每段伤害分别判断：
+  - `result.BlockedDamage > 0` → 获得等量格挡；
+  - `result.UnblockedDamage > 0` → 获得 1 层再生（`RegenPower`）；
+  - 同一段同时有两者时两项都触发；每段伤害独立计算。遗物/能力/药水/非攻击来源不触发。
+- 荆棘时序（用户确认接受）：`ThornsPower.BeforeDamageReceived` 在伤害前触发，而本能力的 `AfterDamageGiven` 在伤害后给格挡；单段攻击获得的格挡挡不住同段荆棘，多段攻击的前段格挡可挡后段荆棘。
+
+**参考实现索引（补充）**
+
+| 用途 | 参考 |
+|---|---|
+| 普通事件基类 | `ritsulib2/rt/STS2RitsuLib.Scaffolding.Content/ModEventTemplate.cs` |
+| 事件单次出现 | `ActModel.PullNextEvent` / `RoomSet.EnsureNextEventIsValid` / `RunState.VisitedEventIds` |
+| 隐藏随机删牌 | `SlipperyBridge`（结构）+ `TabletOfTruth.LoseMaxHpAndUpgrade`（隐藏随机） |
+| 消耗堆自动出牌 | `Eidolon.OnPlay` |
+| 结束回合自动出牌 | `StampedePower.AfterAutoPostPlayPhaseEntered` |
+| 任务牌转化 | `Dowsing` / `Abundance` |
+| 手牌随机费用 | `ConfusedPower` / `Slither`（`CombatEnergyCosts`） |
+| 永久基础费用 | `CardEnergyCost.SetCustomBaseCost`（谨慎） |
 
 ---
 

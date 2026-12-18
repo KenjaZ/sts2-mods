@@ -1,10 +1,10 @@
 {
   "id": "DevouringVoid",
-  "name": "先古事件mod1 虚空噬灭 / Void Devourer",
+  "name": "虚空噬灭 / Void Devourer",
   "pck_name": "DevouringVoid",
   "author": "Axian",
-  "description": "先古事件系列 mod1。在第三层加入一名原创先古之民「噬灭虚空 / Devouring Void」：克苏鲁触须、黑洞天体与对人类心智的侵蚀，共 9 件先古遗物、2 张新卡与 1 种新附魔。",
-  "version": "0.1.0",
+  "description": "先古事件 mod。在第三层加入原创先古之民「噬灭虚空」，并加入 Act1「癫狂教徒」、Act2「考古遗迹」两个事件。当前共 9 件先古遗物、1 件事件遗物、5 张卡牌、2 个事件与 1 种附魔。",
+  "version": "1.1.0",
   "has_pck": true,
   "has_dll": true,
   "affects_gameplay": true,

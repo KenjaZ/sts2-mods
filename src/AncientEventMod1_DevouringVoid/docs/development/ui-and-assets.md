@@ -4,13 +4,13 @@
 > 本文只负责：清单、路径、尺寸依据、集成与占位方案。
 > 每张图实际使用的生成提示词记录在 [../art/prompts.md](../art/prompts.md) 对应条目下。
 
-最后更新：2026-12-14
+最后更新：2026-12-18
 
 ---
 
 ## 1. 资源清单（共 18 个：17 必需 + 1 可选）
 
-> 当前进度（2026-12-15）：17/18 已定稿（房间背景、地图节点本体/描边、历史头像本体/描边、两张卡面、附魔图标、9 张遗物图标；遗物图标另各配 `_outline.png`，**2026-12-15 晚由白改纯黑**（游戏内小图标的轮廓层显示为黑边，白版备份 `docs/art/backups/20261215_outline_white/`））；另加 **寄生脐带 +1 / +2 升级图 2 张**（2026-12-15 晚，+2 及以上复用 +2 图）；仅可选 Mod 封面 `images/mod_image.png` 未产出。
+> 当前进度（2026-12-15）：17/18 已定稿（房间背景、地图节点本体/描边、历史头像本体/描边、两张卡面、附魔图标、9 张遗物图标；遗物图标另各配 `_outline.png`，**2026-12-15 晚由白改纯黑**（游戏内小图标的轮廓层显示为黑边，白版备份 `docs/art/backups/20261215_outline_white/`））；另加 **寄生脐带 +1 / +2 升级图 2 张**（2026-12-15 晚，+2 及以上复用 +2 图；3 张寄生脐带卡面均于 2026-12-18 换为画风优化版）；可选 Mod 封面未导入游戏内 `images/mod_image.png`；工坊主图与 `docs/art/promo/` 封面/海报已更新。
 
 | # | 资源 | 数量 | 原版路径约定 | 依据尺寸 |
 |---|---|---|---|---|
@@ -81,6 +81,24 @@ src/AncientEventMod1_DevouringVoid/images/
 
 ## 5. 待确认（集成期）
 
-1. Mod 封面（`images/mod_image.png`）是否随首版提供——`project.godot` 的 `config/icon` 目前**未设置**。
+1. Mod 封面：`docs/art/promo/cover_devouring_void_1024.png` 与工坊主图 `src\ModUpload\DevouringVoid\image.png` 已更新为「虚空噬灭 / VOID DEVOURER」；游戏内 `images/mod_image.png` 仍未导入，`project.godot` 的 `config/icon` 也**未设置**。
 2. 房间背景的 `.tscn` 包装方式（实现时定，可能用 `EventBackgroundScenePatch` 的 `CustomBackgroundScenePath`）。
 3. 先古的 `epithet`（副称号）文案。
+
+---
+
+## 6. 第二阶段新增资源（2026-12-18 已全部接入）
+
+| 资源 | 数量 | 建议路径 | 规格/备注 |
+|---|---|---|---|
+| 事件背景 · 癫狂教徒 | 1 | `images/bg_mad_cultist.png`（`InitialPortraitPath`） | **已裁切 2K 16:9（2048×1152）**；实测默认事件布局全屏；源图 2:1 备份在 `docs/art/backups/20261218_bg_mad_cultist/` |
+| 事件背景 · 考古遗迹 | 1 | `images/bg_archaeological_ruins.png` | **已裁切 2K 16:9（2048×1152）**；与高塔风格不同；源图 2:1（2688×1344）备份在 `docs/art/backups/20261218_bg_archaeological_ruins/` |
+| 卡面 · 幻象 / Illusion | 1 | `images/cards/illusion.png` | 诅咒牌，普通卡规格 512×389；已定稿（2026-12-18，用户提供 GPT 图「幻象4」裁切） |
+| 卡面 · 未知烙印 / Unknown Brand | 1 | `images/cards/unknown_brand.png` | 任务牌，512×389；已定稿（2026-12-18，用户提供 GPT 图裁切） |
+| 卡面 · 吞噬烙印 / Devouring Brand | 1 | `images/cards/devouring_brand.png` | 能力/事件牌，512×389；已定稿（2026-12-18，用户提供 GPT 图裁切） |
+| 能力图标 · 吞噬烙印 | 1 | `images/powers/devouring_brand_power.png` | 用户提供的 1024×1024 白底红旋涡，去白底转透明并缩放到 256×256；`DevouringBrandPower` 的 `PowerAssetProfile` 使用 |
+| 遗物图标 · 诅咒雕像 | 1 | `images/relics/cursed_artifact.png` + `_outline.png` | 256×256；已定稿（2026-12-18，用户提供 GPT 图「诅咒雕像3」去白底 + 纯黑轮廓） |
+
+- 第二阶段 7 个文件均已定稿并接入；Act1/Act2 背景、三张卡面、诅咒雕像图标与描边、能力图标均已随 22:06 构建导入并导出 PCK。
+- 第二阶段不新增先古，因此不需要地图节点/历史头像/先古背景。
+- 硬规格与自查见 [../art/asset-generation-brief.md](../art/asset-generation-brief.md) §8；提示词记录见 [../art/prompts.md](../art/prompts.md) §7。

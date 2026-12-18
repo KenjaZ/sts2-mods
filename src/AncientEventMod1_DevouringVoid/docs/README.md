@@ -3,7 +3,7 @@
 > 本项目文档遵循工作区规范（`docs/development/*`、`docs/gameplay/*`）。
 > 修改规则见 [../README.md](../README.md) 与工作区《工作区项目必读须知.md》。
 
-最后更新：2026-12-15
+最后更新：2026-12-18
 
 ---
 
@@ -13,12 +13,17 @@
 
 → [gameplay/current-design.md](gameplay/current-design.md)
 
-包含：先古之民设定与登场文本、9 件遗物的三组划分与逐条效果、2 张卡、1 种附魔、
+第一阶段核心内容：先古之民设定与登场文本、9 件先古遗物的三组划分与逐条效果、2 张卡、1 种附魔、
 选项抽选规则、已定口径、明确的非目标。
+
+→ [gameplay/phase-2-design.md](gameplay/phase-2-design.md)
+
+第二阶段设计（2026-12-18 定稿；**Act1/Act2 及配套内容已全部实现并实测主流程**）：Act1「癫狂教徒」、Act2「考古遗迹」、
+未知烙印→吞噬烙印+、幻象、事件遗物诅咒雕像。当前完整内容为 9 件先古遗物 + 1 件事件遗物、5 张卡牌、2 个事件、1 种附魔。
 
 ### 我要开始写代码
 
-→ [development/implementation-plan.md](development/implementation-plan.md)（**任务表：从简单到难，按 T01–T22 顺序做**）
+→ [development/implementation-plan.md](development/implementation-plan.md)（**任务表：T01–T23 已完成；第二阶段任务见「阶段 5」**）
 → [development/onboarding.md](development/onboarding.md)（环境与构建）
 → [development/architecture.md](development/architecture.md)（每个机制对应哪个原生 API）
 → [development/lessons.md](development/lessons.md)（别重复考古）

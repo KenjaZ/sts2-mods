@@ -25,5 +25,8 @@
   "MADDENING_ECHO.flavor": "",
   "BLIND_SEED.title": "盲目之种",
   "BLIND_SEED.description": "你无法看到敌人的意图。你的攻击无视[gold]格挡[/gold]，且不会受到[gold]虚弱[/gold]、[gold]脆弱[/gold]和[gold]易伤[/gold]影响。",
-  "BLIND_SEED.flavor": ""
+  "BLIND_SEED.flavor": "",
+  "CURSED_ARTIFACT.title": "诅咒雕像",
+  "CURSED_ARTIFACT.flavor": "",
+  "CURSED_ARTIFACT.description": "本场战斗中，进入你消耗堆的卡牌获得[gold]虚无[/gold]。每回合结束时，随机打出1张消耗堆中的虚无攻击或技能牌。"
 }

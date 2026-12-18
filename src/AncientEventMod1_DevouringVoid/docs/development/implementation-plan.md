@@ -49,7 +49,7 @@
 
 ---
 
-## 阶段 2 · 带状态与多钩子（⭐⭐⭐）—— 🟡 2026-12-15 代码已完成（**尚未进游戏验证**）
+## 阶段 2 · 带状态与多钩子（⭐⭐⭐）—— 🟡 2026-12-15 代码已完成（F/G/H 组已测；B 组等剩余部分待测）
 
 > 遗物反馈约定（2026-12-15 调研，见 architecture §4.10）：效果真正生效的钩子里调 `Flash()`（人物头顶图标）；
 > 存在"可触发但尚未触发"阶段的遗物用 `Status = RelicStatus.Active`（遗物栏脉冲），触发后 `Normal`，战后复位。
@@ -68,7 +68,7 @@
 
 | 编号 | 任务 | 难度 | 依赖 | 关键实现 | 验收标准 |
 |---|---|---|---|---|---|
-| **T16** | 超引力核心 | ⭐⭐⭐⭐⭐ | T03 | ✅ 代码（未测）：**2026-12-16 追加击破格挡**：`AfterDamageGiven` 看 `result.WasBlockBroken` + `cardSource`（你的 Attack）+ `target.IsEnemy`，与 `AfterDeath` 按 `(source,target)` 去重；`AfterDeath` 判定 `source.Owner == Owner && source.Type == Attack`、敌人、`wasRemovalPrevented == false`、有存活敌人；**不在钩子里打牌**：入队 `source.CreateDupe(Owner)`（击杀当下复制，此时 source 在 Play 堆）+ `Flash()`；`AfterCardPlayedLate` 里（`!IsLastInSeries` 则等重放结束、`_flushing` 防嵌套）while 循环 `CardCmd.AutoPlay(ctx, replay, null)`；每场最多 **20** 次；`BeforeCombatStart` / `AfterCombatEnd` 复位；无敌人不触发 | 攻击牌击杀敌人后对随机敌人（AnyEnemy 随机存活）再打出一次；连锁能发生；不卡死/不重入（**R1**）；无敌人不触发；入队时头顶闪图标 |
+| **T16** | 超引力核心 | ⭐⭐⭐⭐⭐ | T03 | ✅ 已测：**2026-12-16 追加击破格挡**：`AfterDamageGiven` 看 `result.WasBlockBroken` + `cardSource`（你的 Attack）+ `target.IsEnemy`，**满足条件即触发、不去重**；`AfterDeath` 判定 `source.Owner == Owner && source.Type == Attack`、敌人、`wasRemovalPrevented == false`、有存活敌人；**不在钩子里打牌**：入队 `source.CreateDupe(Owner)`（击杀当下复制，此时 source 在 Play 堆）+ `Flash()`；`AfterCardPlayedLate` 里（`!IsLastInSeries` 则等重放结束、`_flushing` 防嵌套）while 循环 `CardCmd.AutoPlay(ctx, replay, null)`；每场最多 **20** 次；`BeforeCombatStart` / `AfterCombatEnd` 复位；无敌人不触发 | 攻击牌击杀敌人后对随机敌人（AnyEnemy 随机存活）再打出一次；连锁能发生；不卡死/不重入（**R1**）；无敌人不触发；入队时头顶闪图标 |
 | **T17** | 盲目之种 · 数值 | ⭐⭐⭐⭐ | T03 | ✅ 代码（未测）：`Integration/BlindSeedPatches.cs` Harmony prefix 补 `CreatureCmd.Damage` 8 参核心重载：`dealer.Player` 持有 BlindSeed + `Move` 且非 `Unpowered` → `props |= Unblockable`；`TryModifyPowerAmountReceived` 把施加给自己的 `WeakPower` / `FrailPower` / `VulnerablePower` 归零（2026-12-16 扩展），`AfterModifyingPowerAmountReceived` 里 `Flash()`（只影响能量/不涉及星费） | 玩家攻击直接穿格挡掉血；玩家无法被施加虚弱、脆弱、易伤（并 Flash）；只影响自己的攻击，不影响敌人与其他伤害 |
 | **T18** | 盲目之种 · 意图 | ⭐⭐⭐⭐ | T03 | ✅ 代码（未测）：`Integration/BlindSeedPatches.cs`：`NIntent.UpdateIntent` prefix 把 `intent`（`ref`）换成 `UnknownIntent`；`NIntent.OnHovered` prefix 本地玩家持有时跳过；另补 `Creature.HoverTips` getter prefix 去掉意图 hover tips（保留 Powers） | 敌人头顶显示问号图标；悬停意图/敌人本体**不显示**意图说明；敌人实际行动正常 |
 
@@ -82,6 +82,37 @@
 | **T20** | 联机回归 | ⭐⭐⭐ | T19 | 2 人局：先古抽取一致、地图一致、奖励各自结算、无状态分歧日志 |
 | **T21** | 存档回归 | ⭐⭐ | T19 | 事件中途存档/读档；带全部遗物/卡/附魔的存档能正常读回 |
 | **T22** | 打包 & 上传工作区 | ⭐ | T20 T21 | `src/ModUpload/DevouringVoid/content/` 三件套齐全，`verify.cmd` 全绿（**上传需用户明确指令**） |
+| **T23** | Act3 强制先古开关（2026-12-16 追加；晚间改主机权威；**1.0.1+ 发布构建包含**） | ⭐ | T03 | RitsuLib 设置页开关（默认关，`user://DevouringVoid/settings.txt`）；`ActModel.GenerateRooms` postfix 在 `Index == 2` 时写 `Ancient = DevouringVoid`；主机开局前通过 RitsuLib Sidecar 广播开关，客户端只采用主机值；只对新开局生效；单机/2 人 host-client 异值测试通过 |
+
+---
+
+## 阶段 5 · 第二阶段（2026-12-18 设计定稿；已全部实现，边界待补测）
+
+> 设计口径见 [../gameplay/phase-2-design.md](../gameplay/phase-2-design.md)；API 映射见 [architecture.md §4.12](architecture.md)。不新建 Mod，不改现有先古/9 遗物。
+>
+> **2026-12-18 进度**：T24–T31 全部实现并接入（Act1、Act2、未知烙印、吞噬烙印、诅咒雕像、幻象及全部 7 个美术文件）；主流程已实测，T32 的存档/多人/边界回归待补测。证据 `out\DevouringVoid\2026-12-18-phase2-act2`。
+
+| 编号 | 任务 | 难度 | 依赖 | 关键实现 | 验收标准 |
+|---|---|---|---|---|---|
+| **T24** | 第二阶段内容骨架与注册 | ⭐ | T01 | 注册 `MadCultist`、`ArchaeologicalRuins`（`RegisterActEvent<Overgrowth/Hive, ...>`）、`CursedArtifact`、`Illusion`、`UnknownBrand`、`DevouringBrand`；本地化/占位图；不把两个事件注册为先古/共享事件 | 游戏能加载；内容在模型库可见；两个事件只出现在对应 Act；旧内容不报错 |
+| **T25** | Act1「癫狂教徒」流程 | ⭐⭐ | T24 | 初始 `倾听布道`/`夺取印记` 二选一；倾听后 `继续倾听`/`离开`；夺印后直接结束并显示 `SEIZED` 叙事，无额外选项；6 HP + 从 `IsRemovable` 牌中隐藏随机删 1；无移除牌时禁用倾听；`夺取印记`：9 最大生命 + 加入未知烙印 | 可反复听、可离开；删牌不显示牌名且含基础牌；无牌时禁用倾听但仍可夺印；未知烙印加入牌库；场景文字重点特效 + 夺印选项悬停提示 |
+| **T26** | 未知烙印任务牌 → 吞噬烙印+ | ⭐⭐⭐ | T25 | `CardType.Quest`/`CardRarity.Quest`/`Unplayable`；Act2 开始 `AfterActEntered`；完成任务并 `Transform` 为升级版 `DevouringBrand+`；保留 1 费基础版供降级 | Act1 有未知烙印；进 Act2 后变 0 费吞噬烙印+；正常不再出现 1 费版；存档/降级回归 |
+| **T27** | 吞噬烙印 / Devouring Brand | ⭐⭐⭐ | T24/T26 | `CardType.Power`/`CardRarity.Event`；基础 1 费、升级 0 费；`AfterDamageGiven` 只认攻击牌来源、每段伤害；`BlockedDamage` 给等量格挡，`UnblockedDamage > 0` 给 1 层再生；遗物/能力不触发 | 多段/完全格挡/破盾/无格挡/同时命中/遗物/能力边界；荆棘时序按 §5.2；0 费升级版 |
+| **T28** | Act2「考古遗迹」流程 + 阅读手稿 | ⭐⭐⭐ | T24 | `IsAllowed` 检查每名玩家至少 2 张 Attack/Skill/Power；`FromDeckGeneric` 选 2 张；永久基础费用 -1（仅可数值降费牌）+ 永久 `Ethereal`；0/X 只虚无；不可降费不报错 | 牌组不足事件不出现；只筛三类且允许 0/X；永久效果存读档；伸入裂缝给遗物+幻象 |
+| **T29** | 诅咒雕像 | ⭐⭐⭐⭐ | T24 | `AfterCardExhausted` 给本场进入消耗堆的牌加 `Ethereal`；`AfterAutoPostPlayPhaseEntered`（惊逃同款）随机 `AutoPlay` 消耗堆中 `Ethereal` 的 Attack/Skill；跳过 `Unplayable` 和可打出的诅咒/状态；正常进弃牌/消耗 | 惊逃时序；随机一张；过滤/空候选；原版 AutoPlay 进出牌堆；多回合/多人/无跨战斗状态 |
+| **T30** | 幻象 / Illusion | ⭐⭐⭐ | T24 | `Curse`/`Eternal`/`Unplayable`；`AfterCardDrawn` 仅在 `card == this` 时随机**当时已有手牌**；后续抽牌不受影响；`SetThisTurnOrUntilPlayed`；`CombatEnergyCosts`；X/不可打出跳过 | 同批抽牌先后顺序；抽到幻象时既有手牌；之后抽牌不受影响；本回合结束/打出失效；0 费可随机；多人一致 |
+| **T31** | 第二阶段本地化与美术占位 | ⭐⭐ | T24–T30 | 两张 2K 16:9 事件背景（Act1/Act2 均走 `InitialPortraitPath` + 默认布局验证全屏；不直接套原版 eventbg 2.13:1）；幻象/未知烙印/吞噬烙印卡图；诅咒雕像图标；能力图标；中英文字段；不使用「低语」「诅咒印记」旧名 | 游戏内不空键、不展示旧名；16:9 全屏无裁切/留边；占位图可替换；docs 同步 |
+| **T32** | 第二阶段联机/存档/回归 | ⭐⭐⭐ | T25–T31 | 2 人：事件实例、随机删牌、改牌、任务转化、遗物自动出牌、幻象随机一致；事件中途存读档；现有先古/开关回归 | P/Q/R 测试通过；无状态分歧；旧内容不回退 |
+
+**第二阶段验证点**
+
+| 编号 | 验证 | 失败时 |
+|---|---|---|
+| P2-R1 | `AfterAutoPostPlayPhaseEntered` 在结束回合点击后、虚无清理前能稳定自动出牌（惊逃同款） | 改用已确认的 StampedePower 路径/检查 `Hook` 调用条件 |
+| P2-R2 | 永久 `Ethereal` + 基础费用修改能正常存读档 | 记录序列化字段，必要时改为更稳定的实体状态 |
+| P2-R3 | `AfterCardDrawn` 在幻象抽到时只随机当时已有手牌，后续抽牌不受影响、不重复改费 | 用 `card == this` 明确触发点；不要再实现“在手持续”逻辑 |
+| P2-R4 | 任务牌 Act2 转化在牌组中稳定触发，正常只产出升级版 | 改用 Run 级钩子或 Act 转换补丁 |
+| P2-R5 | 攻击来源/每段伤害的 `BlockedDamage` 与遗物/能力过滤正确 | 以 `cardSource.Type == Attack` 为准，补攻击/非攻击回归 |
 
 ---
 
@@ -115,3 +146,4 @@
 | T11–T15 | `architecture.md` §4.2 / §4.7 / §4.8 |
 | T16–T18 | `architecture.md` §4.6 / §4.9、`lessons.md`（新发现的引擎事实） |
 | T19–T22 | `ui-and-assets.md`、`handoff.md`、`README.md` |
+| T24–T32 | `gameplay/phase-2-design.md`、`architecture.md` §4.12、`test-plan.md` P/Q/R、`handoff.md` |

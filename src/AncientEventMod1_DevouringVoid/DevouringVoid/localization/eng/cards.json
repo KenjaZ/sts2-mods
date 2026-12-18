@@ -2,5 +2,11 @@
   "PARASITIC_UMBILICAL.title": "Parasitic Umbilical",
   "PARASITIC_UMBILICAL.description": "At the end of your turn, if this is in your hand: lose {HpLoss:diff()} HP, permanently gain 1 Strength for this run. Then upgrade this card (max +2).",
   "DEATH_RAY.title": "Death Ray",
-  "DEATH_RAY.description": "Lose 5 HP. Add {Cards:diff()} upgraded random Rare Attacks to your hand. They gain Ethereal and Exhaust, and can be played for free this turn."
+  "DEATH_RAY.description": "Lose 5 HP. Add {Cards:diff()} upgraded random Rare Attacks to your hand. They gain Ethereal and Exhaust, and can be played for free this turn.",
+  "UNKNOWN_BRAND.title": "Unknown Brand",
+  "UNKNOWN_BRAND.description": "Becomes Devouring Brand+ when you enter Act 2.",
+  "DEVOURING_BRAND.title": "Devouring Brand",
+  "DEVOURING_BRAND.description": "When your Attacks deal damage to an enemy's Block, gain that much Block. When your Attacks deal damage to an enemy's HP, gain 1 Regen.",
+  "ILLUSION.title": "Illusion",
+  "ILLUSION.description": "When this card is drawn, the cards already in your hand have their costs randomized from 0 to 3."
 }

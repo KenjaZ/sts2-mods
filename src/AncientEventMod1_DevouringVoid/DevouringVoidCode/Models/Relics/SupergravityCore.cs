@@ -20,7 +20,7 @@ namespace DevouringVoidMod.Models.Relics;
 /// 等当前牌结算完（AfterCardPlayedLate）再在循环里用 CardCmd.AutoPlay 出一张复制牌（dupe），
 /// 这样嵌套的 AfterDeath / AfterCardPlayed 不会再递归进 AutoPlay。
 /// 2026-12-16：追加「击破格挡」触发（用 AfterDamageGiven 拿 cardSource / WasBlockBroken）；
-/// 同一张攻击牌对同一敌人的击破格挡与击杀只触发一次（避免多段攻击/同击双触发）。
+/// 只要一次攻击满足条件就触发：破盾与击杀分别算；重放的复制牌再破盾/再击杀也会继续连锁（AOE 同理）。
 /// </summary>
 public sealed class SupergravityCore : ModRelicTemplate
 {
@@ -28,7 +28,6 @@ public sealed class SupergravityCore : ModRelicTemplate
     private const int MaxReplaysPerCombat = 20;
 
     private readonly Queue<CardModel> _pendingReplays = new();
-    private readonly List<(CardModel Source, Creature Target)> _blockBreakTriggered = new();
     private int _replaysThisCombat;
     private bool _flushing;
 
@@ -63,12 +62,6 @@ public sealed class SupergravityCore : ModRelicTemplate
             return Task.CompletedTask;
         }
 
-        // 同一张攻击牌先击破该敌人的格挡、随后击杀（含多段攻击）时，只算一次触发。
-        if (HasBlockBreakTriggered(source, creature))
-        {
-            return Task.CompletedTask;
-        }
-
         TryEnqueueReplay(source);
         return Task.CompletedTask;
     }
@@ -76,7 +69,8 @@ public sealed class SupergravityCore : ModRelicTemplate
     /// <summary>
     /// 2026-12-16：「击破敌人格挡」触发。
     /// 用 AfterDamageGiven 而不是 AfterBlockBroken：前者带 cardSource，能确认是「你的攻击牌」并复制该牌；
-    /// 后者只有 breaker 生物，拿不到攻击牌。只在 Block 被这次伤害打空时触发；击杀同击的重复由上面的记录去重。
+    /// 后者只有 breaker 生物，拿不到攻击牌。只在 Block 被这次伤害打空时触发；不去重，
+    /// 同一次攻击同时破盾并击杀时，这里与 AfterDeath 会各触发一次。
     /// </summary>
     public override Task AfterDamageGiven(
         PlayerChoiceContext choiceContext,
@@ -95,27 +89,9 @@ public sealed class SupergravityCore : ModRelicTemplate
             return Task.CompletedTask;
         }
 
-        if (HasBlockBreakTriggered(cardSource, target))
-        {
-            return Task.CompletedTask;
-        }
-
-        _blockBreakTriggered.Add((cardSource, target));
+        // 不做去重：破盾与击杀可以分别触发；复制牌再满足条件也会继续入队。
         TryEnqueueReplay(cardSource);
         return Task.CompletedTask;
-    }
-
-    private bool HasBlockBreakTriggered(CardModel source, Creature target)
-    {
-        foreach (var pair in _blockBreakTriggered)
-        {
-            if (object.ReferenceEquals(pair.Source, source) && object.ReferenceEquals(pair.Target, target))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void TryEnqueueReplay(CardModel? source)
@@ -137,7 +113,7 @@ public sealed class SupergravityCore : ModRelicTemplate
         }
 
         // 只入队一张复制牌；真正的 AutoPlay 放到当前牌结算完之后（AfterCardPlayedLate）。
-        // 复制在击杀当下创建：此时 source 在 Play 堆里，CreateClone 才合法；也保留当时的升级/附魔状态。
+        // 复制在触发当下创建：此时 source 在 Play 堆里，CreateClone 才合法；也保留当时的升级/附魔状态。
         _pendingReplays.Enqueue(source.CreateDupe(Owner));
         Flash();
     }
@@ -191,7 +167,6 @@ public sealed class SupergravityCore : ModRelicTemplate
     private void Reset()
     {
         _pendingReplays.Clear();
-        _blockBreakTriggered.Clear();
         _replaysThisCombat = 0;
         _flushing = false;
     }

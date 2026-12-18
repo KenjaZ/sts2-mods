@@ -328,8 +328,7 @@ A.talk.ANY.0-0.next
 
 ## 20. 脚本执行策略
 
-DSH 的 PowerShell 进程里点源/运行 TestPilot 的 `.ps1` 会被执行策略拦截
-（未签名脚本）。做法：在命令开头执行
+新流程直接调用 `src\TestPilot\tp.cmd`（内部是 `bin\tp.exe`），不需要点源旧 `.ps1`；旧 `_env.ps1` / `_bridge.ps1` / `scripts\*.ps1` 只是兼容包装，仍可能受执行策略限制。若必须运行旧 `.ps1`，用
 `Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force`，
 或用 `powershell -NoProfile -ExecutionPolicy Bypass -File ...`。
 
@@ -698,24 +697,78 @@ DSH 的 PowerShell 进程里点源/运行 TestPilot 的 `.ps1` 会被执行策�
 - **寄生脐带升级上限 +2**：`ParasiticUmbilical` 加 `MaxFakeUpgradeLevel = 2`；`FakeUpgrade()` 到 +2 后直接返回。到 +2 后再触发**仍执行扣 9 生命 + 永驻 1 力量**，只是不再升级/标题保持 +2；生命损失最高 9；卡面用 +2 图。卡面文本加「（最多 +2）」/ "(max +2)"（实测 4 行能放下）。旧 F 组 r2 的「无上限/+3」记录已过时，以新测试与当前文档为准。证据 `09_umbilical_*`、`10_umbilical_plus2_hover_textfit.png`。
 - **疑团碎屑 + 小邮箱（战斗结束触发休息）**：`MysteryDebris.BeforeCombatRewardOffered` 调 `PlayerCmd.MimicRestSiteHeal` → `HealRestSiteOption.ExecuteRestSiteHeal` → `Hook.ModifyRestSiteHealRewards`（小邮箱 `TryModifyRestSiteHealRewards` 加 2 个 `PotionReward`）→ `RewardsCmd.OfferCustom`（新建 RewardsSet）。因此在 `BeforeCombatRewardOffered` 内会**先弹出一个小邮箱的独立奖励界面**（标题「搜刮！」；只剩两瓶随机药水和「跳过」），本次按「跳过」后进入正常的战斗战利品界面；药水**不会并入同一个战利品列表**。药水按钮存在，但本次没有单独点取验证。若以后要合并进主战利品列表，需要改 MysteryDebris 的补偿/小邮箱联动实现；当前行为先记录。证据 `06_mystery_tinymailbox_attempt1.png`（虚弱药水+攻击药水+跳过）、`07_mystery_tinymailbox_after_potion_screen.png`（之后 11 金币/爆炸安瓿/卡牌）。
 - **测试新开局**：主菜单→放弃当前游戏（确认弹窗 Yes）→常规新建，不需要重启进程；本次测试中途用过。
-- **Godot 导出环境的坑**：`Godot_v4.5.1-stable_mono` 需要 .NET 8/9；直接运行报 "You must install or update .NET" 并崩溃（`-1073741819`）。先 dot-source 测试套件 `_env.ps1`（它设置 `DOTNET_ROOT=…\tools\dotnet`、`DOTNET_ROLL_FORWARD=Major`、PATH）再 `--headless --import` / `--export-pack` 就正常。`dotnet build` 的 CopyModOnBuild 可能因文件占用失败，仍按旧办法：`-p:CopyModOnBuild=false -p:RunPckExport=false` 只编 DLL，再用 Godot 导 pck，最后 PowerShell `Copy-Item -Force` 覆盖到游戏 mods。
+- **Godot 导出环境的坑**：`Godot_v4.5.1-stable_mono` 需要 .NET 8/9；直接运行报 "You must install or update .NET" 并崩溃（`-1073741819`）。构建/导出改用工作区 `tools\env.ps1`（设置 `DOTNET_ROOT=…\tools\dotnet`、`DOTNET_ROLL_FORWARD=Major`、PATH）再 `--headless --import` / `--export-pack`。`dotnet build` 的 CopyModOnBuild 仍按旧办法：`-p:CopyModOnBuild=false -p:RunPckExport=false` 只编 DLL，再用 Godot 导 pck，最后 `Copy-Item -Force` 覆盖到游戏 mods。TestPilot 2026-12-18 重构后新入口为 `src\TestPilot\tp.cmd`，新会话先读 `docs\SKILL.md`；不要再用 TestPilot 的 `_env.ps1` 做构建/导出。
 - **文档口径**：死光=技能牌；噬灭之触只附魔攻击/技能；盲目之种免疫虚弱/脆弱/易伤；寄生脐带 +2 上限。`docs/gameplay/current-design.md`、`architecture.md`、`test-plan.md`、`handoff.md`、根 README、本地化均已同步；宣传图/封面预览（`docs/art/promo`，未导入）里的旧文案与死光类型牌匾尚未重出。
 
 ---
 
-## 35. 2026-12-16 第二批平衡改动（未实机）与强制先古开关的可行性
+## 35. 2026-12-16 第二批平衡改动与强制先古开关（已实机）
 
 - **旧日胞衣**：`ElderAfterbirth.AfterObtained` 的 `CreatureCmd.LoseMaxHp` 9 → **15**；`BeforeCombatStart` 在无实体后追加 `PowerCmd.Apply<RegenPower>(..., 4m, Owner.Creature, null)`。再生（`RegenPower`）是原版能力：回合结束回血、减 1 层、Buff/Counter；中文名「再生」。
 - **异形构造体**：持续时间从本回合改本场战斗，使用 `target.EnergyCost.SetThisCombat(0)`（只改能量费用；不要用 `CardModel.SetToFreeThisCombat()`，那会把星费也归零，超出这次要求的范围）。选牌优先级/实际费用判定不变。
 - **超引力核心（击破格挡触发）**：
   - **不要用 `AfterBlockBroken`**：它的参数只有 `(choiceContext, target, breaker)`，只有 breaker 生物，拿不到「哪张攻击牌」；无法复制触发牌。
   - 用 `AfterDamageGiven(PlayerChoiceContext, Creature? dealer, DamageResult result, ValueProp props, Creature target, CardModel? cardSource)`：`result.WasBlockBroken` + `cardSource` 才能确认「你的攻击牌」并 `CreateDupe`。
-  - `AfterDamageGiven` 在 `CreatureCmd.Damage` 结果循环里、`Kill` 之前调用；单次攻击同时破盾并击杀/多段攻击先破盾后击杀，`AfterDeath` 还会再来一次。用 `List<(CardModel, Creature)> _blockBreakTriggered` 按**引用**记录 `(source, target)`，`AfterDamageGiven` 与 `AfterDeath` 查重，保证同一牌对同一敌人一次；清空在 `Reset()`。
+  - `AfterDamageGiven` 在 `CreatureCmd.Damage` 结果循环里、`Kill` 之前调用。**按用户最终口径：满足条件即触发，不去重**（初版按 (source,target) 去重的 `_blockBreakTriggered` 已删除）。所以同一次攻击同时破盾并击杀时，`AfterDamageGiven` 与 `AfterDeath` 都会入队（共 2 次重放）；多段攻击先破盾后击杀、全体攻击对每个目标/事件也分别触发。重放是新的复制牌，若再满足条件会继续连锁；仍受本场 20 次上限。
   - `TryEnqueueReplay` 抽出公共入队逻辑（owner/type、`HittableEnemies`、20 次上限、`CreateDupe`、`Flash`）；原 `AfterDeath` 击杀路径保持不变。
-  - 只认 `cardSource.Type == Attack` 且 `target.IsEnemy`；敌人攻击/技能/毒/遗物等不触发。待实机验证（测试计划 I11–I13）。
-- **第二批未实机**：按要求没有启动游戏；只做了 `dotnet build`（DLL 41,472 bytes，18:37:31）、Godot `--import`/`--export-pack`（PCK 4,054,872 bytes，18:37:44）并覆盖到游戏 mods；测试计划 C1/C2、D3、I11–I13 标 🟡。两份本地化 JSON 校验通过。
-- **强制 Act3 噬灭虚空开关：RitsuLib 可以做到**
-  - RitsuLib 0.6.18 有玩家可见的模组设置页：在 `Entry.Initialize` 调 `RitsuLibFramework.RegisterModSettings(ModId, builder => ...)`；用 `builder.AddSection(...).AddToggle("force_ancient", label, binding, description)`；值可用 `ModSettingsBindings.Global<TSettings,bool>(ModId, dataKey, getter, setter)`（或 `.Callback< bool>` 接自己的持久化）绑定，默认 false，显示在 RitsuLib 模组设置子菜单。
-  - 强制点：`ActModel.GenerateRooms(Rng, UnlockState, bool, bool)` 末尾 `_rooms.Ancient = rng.NextItem(GetUnlockedAncients(...).Concat(_sharedAncientSubset))`；可在 Harmony postfix 里当 `__instance.Index == 2` 且开关为 true 时写 `__instance.GetRoomsDebug().Ancient = ModelDb.AncientEvent<DevouringVoid>()`（`RoomSet.Ancient` 有公开 setter）。
-  - 时机：`RunManager.GenerateRooms` 在开新局时一次性为**所有幕**生成房间/先古；所以开关要在**新开局前**打开才生效，已有 run 的 Act3 已 roll 好，不会追溯；要当前 run 也生效需在进 Act3 时重 roll，改动更大。`act3` 先古池常规为 4 个（含本模组）各 25%。
-  - 结论：临时开关可行，推荐「RitsuLib 设置页 toggle + GenerateRooms postfix」；本次只回答/记录，尚未实现（等用户确认）。
+  - 只认 `cardSource.Type == Attack` 且 `target.IsEnemy`；敌人攻击/技能/毒/遗物等不触发（I13 仅代码过滤，未单测）。
+- **第二批实测**：DLL 45,056 / PCK 4,055,016（18:53），测试 `out\DevouringVoid\2026-12-16-batch2`。C1/C2（80→65；开战无实体1+再生4）、D1/D3（0 费持续到下一回合）、I11（单体破盾）、I12（同击破盾+击杀触发 2 次）、I14（AOE 破盾→重放击杀→再重放）通过；I13 未单测。测试后游戏已停止。
+- **强制 Act3 噬灭虚空开关（已实现并实测；1.0.1+ 发布构建包含）**
+  - RitsuLib 0.6.18 有玩家可见的模组设置页：在 `Entry.Initialize` 调 `RitsuLibFramework.RegisterModSettings(ModId, page => ...)`；实际用 `page.WithTitle(...).AddSection("testing", s => s.AddToggle("force_act3_ancient", label, binding, description))`。值用 `ModSettingsBindings.Callback<bool>(ModId, "force_act3_ancient", getter, setter, Save, SaveScope.Global)` 绑定到 `DevouringVoidSettings.ForceAct3Ancient`；持久化到 `user://DevouringVoid/settings.txt`（`OS.GetUserDataDir()`，测试环境为 `%APPDATA%\SlayTheSpire2\DevouringVoid\settings.txt`）。
+  - 强制点：`ActModel.GenerateRooms(Rng, UnlockState, bool, bool)` 末尾会 roll `_rooms.Ancient`；用 Harmony postfix，当 `__instance.Index == 2` 且开关 true 时写 `__instance.GetRoomsDebug().Ancient = ModelDb.AncientEvent<DevouringVoid>()`（`RoomSet.Ancient` 有公开 setter，`GetRoomsDebug()` 返回该 `RoomSet`）。`ForceAncientSettingPatch` 放在 `Integration/`。
+  - 时机：`RunManager.GenerateRooms` 在开新局时一次性为**所有幕**生成房间/先古；所以开关只在**开新局前**打开时生效，已有 run 不追溯；要当前 run 生效需在进 Act3 时重 roll，改动更大。act3 先古池为 4 个（含本模组）各 25%。
+  - **联机已改为主机权威（2026-12-16 晚，参考 RelicTrade）**：`LobbyBeginRunMessage` 只同步 players/seed/modifiers/act1，不含本开关；各端都会在本地 `GenerateRooms`。因此不能靠各端读本地文件。现在在 `StartRunLobby.BeginRunForAllPlayers`（主机）前缀里用 RitsuLib `RitsuLibSidecarSyncMessages` 广播 `force_act3_ancient`（JSON，`ShouldBuffer=false`、`Reliable`、`Required`、`BroadcastScope=AllConnectedPeers`、`DispatchLocalOnBroadcast=false`、`ShouldBroadcast=false`）；客户端 `InitializeFromMessage` 清旧值，收到广播后缓存，`GenerateRooms` postfix 在客户端只读 `hostSynced`。`DevouringVoidSettings` 启动时 eager load 本地文件（避免各方本地缓存不一致的测试问题）；主机广播失败时也放弃强制，避免单边。RelicTrade 的 `TestCheats` 是同一思路（host-only + Sidecar broadcast），见其 `Testing/TestCheats.cs:28/90/161`。
+  - 实测（`out\DevouringVoid\2026-12-16-host-sync`，2 人 host 1001/client 1002）：host on/client local off → 主机 & 客户端都 `force=True`，客户端日志 `local=False force=True` 且先收到 `host sync received enabled=True`，再收到 `LobbyBeginRunMessage`，两者 ancient 均 `DEVOURING_VOID_EVENT_DEVOURING_VOID`；host off/client local on → 客户端 `local=True force=False`、主机 `force=False`，两者都不强制。单机 log 仍 `local=True force=True`。测试后开关恢复 false、游戏停止。注意测试时两个副本共享一个 `user://DevouringVoid/settings.txt`，用“先起主机缓存 true、再改文件起客户端”制造不同本地值；只覆盖开局时已连接玩家，未做 late-join 重发。
+
+---
+
+## 36. 第二阶段设计调研（2026-12-18；Act1/Act2 已实现，见 §37–38）
+
+- **惊逃 / `Stampede` 的时点**：`StampedePower.AfterAutoPostPlayPhaseEntered` 在玩家点击结束回合后调用；`CombatManager` 等所有玩家的 AutoPostPlay 钩子完成后才进入回合末，因此它**早于**虚无消耗与手牌 flush（见 `PlayerTurnPhase` 注释）。诅咒雕像要“点击结束回合后随机打一张消耗堆虚无牌”，应复用这个钩子，而不是 `AfterSideTurnEnd`。这也意味着当回合还在手里的虚无牌尚未进消耗堆，不会同回合被自动打出。
+- **消耗堆自动出牌**：`CardCmd.AutoPlay(choiceContext, card, null)` 能直接处理已在消耗堆中的牌；`Eidolon.OnPlay` 就是从 `ExhaustPile.Cards` 批量 AutoPlay 的直接先例。不要额外先移动牌；按原版结果进弃牌/消耗。
+- **`AfterDamageGiven` 的数据**：`DamageResult` 有 `BlockedDamage` / `UnblockedDamage` / `TotalDamage` / `WasBlockBroken`；`AfterDamageGiven` 每段伤害调用一次。吞噬烙印按 `BlockedDamage` 获得等量格挡（不是总伤害，也不是实际掉血），并在 `UnblockedDamage > 0` 时给 1 层再生；同一段命中格挡与生命时两项都触发。
+- **荆棘时序**：`ThornsPower.BeforeDamageReceived` 在伤害前触发，`AfterDamageGiven` 在伤害后；所以单段攻击获得的格挡挡不住同段荆棘，多段攻击的后续伤害才可能被前段格挡挡住。用户已确认接受此口径。
+- **任务牌转化**：`Dowsing`（寻龙尺）→ `Abundance`（富足）用 `CardType.Quest` + `CardCmd.TransformTo<T>`；牌组中的牌会参与 `RunState.IterateHookListeners(null)`，所以可在卡牌模型的 `AfterActEntered` 里检查 Act2 并转化。本模组的未知烙印拟用同样模式，转成升级版吞噬烙印。
+- **隐藏随机**：`SlipperyBridge` 是“选项生成时预选非基础牌并显示”，`TabletOfTruth` 是 `base.Rng.NextItem` 随机升级且不展示具体牌；本模组倾听采用后者式的隐藏随机、但候选是所有 `IsRemovable` 牌（含基础牌）。
+- **手牌费用随机**：`ConfusedPower` / `Slither` 用 `RunState.Rng.CombatEnergyCosts.NextInt(4)`，`SetThisTurnOrUntilPlayed` / `SetThisCombat` 二选一；幻象按 2026-12-18 图片版是“被抽到时一次性随机已有手牌、本回合直到打出”，**不是**持续光环。
+- **永久改基础费用**：`CardEnergyCost.SetCustomBaseCost` 是公开但注释为“谨慎使用”的 API；`Canonical` 是印刷费用，不代表升级后的当前基础费用。实现阅读手稿时应读取当前基础费用再减 1，并做存读档验证。
+
+---
+
+## 37. 第二阶段 Act1「癫狂教徒」实现与测试（2026-12-18）
+
+- **测试入口已切到 `tp`**：先读 `src\TestPilot\docs\SKILL.md`；本次用 `tp state 1004`、`tp mods --client 1004 --enable DevouringVoid --disable SpireAdvisor`、`tp run --client 1004`、`tp call ...`、`tp shot 1004 --maxwidth 1280`。`tp call` 的中文参数要写 UTF-8（无 BOM）JSON 文件并用 `@file.json` 传，PowerShell 用 ASCII 写 JSON 会把中文变成 `????`。
+- **控制台进普通事件**：`tp call console '{"command":"event DEVOURING_VOID_EVENT_MAD_CULTIST"}'` 后，若从地图调用，地图界面可能仍盖在事件上；先 `tp call cancel {}` 关闭地图；本次第二次进事件时 `cancel` 没关，改按 `RootSceneContainer/Run/GlobalUi/MapScreen/Back` 才回到事件页。事件本身已进入（`room=EventRoom`），不要误判为事件失败。
+- **事件注册/ID**：`ActEvent<Overgrowth, MadCultist>()` 实测 ID 为 `DEVOURING_VOID_EVENT_MAD_CULTIST`；本地化在 `localization/{zhs,eng}/events.json`。**最终流程**：初始页仅 `LISTEN`+`SEIZE` 二选一；`LISTEN` 页仅 `LISTEN`+`LEAVE`（不再出现夺印）；点击 `LEAVE` 直接 `SetEventFinished` 显示“你猛然惊醒，意识到不能再听下去了。”；`SEIZED` 也直接 `SetEventFinished` 显示叙事，**不再额外加离开选项**，两者都只剩「继续」回地图。无 `IsRemovable` 时初始页 `LISTEN` 用 `new EventOption(this, null, key)` 变灰，但仍可夺印；初始页没有离开。选项描述只放效果，叙事放各场景的 `pages.*.description`；场景文字用 `[gold]`/`[purple][sine]`/`[blue][jitter]`/`[red]` 重点特效。初始夺印选项带 `HoverTipFactory.FromCard<UnknownBrand>()`。
+- **背景接法**：Act1 用 `EventAssetProfile(InitialPortraitPath: "res://images/bg_mad_cultist.png")`，默认 `DefaultEventLayout`/`Portrait` 即可把 2048×1152 16:9 图全屏显示；不需要自定义 `BackgroundScenePath` 或布局场景。原版 `eventbg` 2.13:1 只作参照。
+- **删牌预览（1.1.0 口径）**：`RemoveFromDeck(card)` 使用默认 `showPreview=true`，显示原版卡牌预览/动画；2026-12-18 曾用 `showPreview: false` 隐藏牌名，1.1.0 按用户要求改回，避免玩家不知道删了哪张。`EventModel.Rng.NextItem` 取 `Owner.Deck.Cards.Where(c => c.IsRemovable)`；测试 HP 80→74、牌组 10→9。
+- **未知烙印→吞噬烙印+**：`AfterActEntered` 中 `CurrentActIndex == 1`、`Pile.Type == PileType.Deck`；`CreateCard<DevouringBrand>` → `CardCmd.Upgrade` → `PlayerCmd.CompleteQuest(this)` → `CardCmd.Transform` 实测 `act 2` 后 DEVOURING_BRAND upgrades=1、0 费。注意 TestPilot `state` 的 `name` 对升级卡会重复显示一个 `+`（实际卡面/`play_card` 结果是「吞噬烙印+」），以卡面为准。
+- **吞噬烙印效果**：`ModPowerTemplate` + `PowerAssetProfile` 给自定义图标（`images/powers/devouring_brand_power.png`，用户提供的 1024×1024 白底红旋涡去背并缩放到 256×256），否则会显示 `missing_power`；`AfterDamageGiven` 中按 `BlockedDamage`/`UnblockedDamage` 分别给格挡/1 层再生，实测 5 格挡+1 生命伤害→+5 格挡+1 再生，全格挡 10→+6 格挡且不再生。
+- **本轮证据**：`out\DevouringVoid\2026-12-18-phase2-act2`（Act1 新流程初始/夺印终页、Act2 阅读/伸入、幻象/遗物；旧流程证据仍在 `2026-12-18-phase2-act1`）。已实测：初始二选一、听后继续/离开、离开终页、夺印终页。尚未测：连续多次倾听、无牌可删、降级、多人/存档、多段攻击/荆棘边界。
+
+---
+
+## 38. 第二阶段 Act2「考古遗迹」、诅咒雕像与幻象（2026-12-18）
+
+- **Act2 事件**：`ArchaeologicalRuins`，ID `DEVOURING_VOID_EVENT_ARCHAEOLOGICAL_RUINS`；`IsAllowed` 检查每名玩家至少 2 张 Attack/Skill/Power。初始「阅读手稿 / 伸入裂缝」二选一，完成后都 `SetEventFinished`，不额外加离开选项。
+- **阅读手稿**：`CardSelectCmd.FromDeckGeneric(Owner, new CardSelectorPrefs(L10NLookup("...pages.READ.selectionPrompt"), 2), c => c.Type is Attack or Skill or Power)`；只对 `!CostsX` 且当前基础费用 > 0 的牌 `SetCustomBaseCost(base-1)`，并 `AddKeyword(Ethereal)`。实机痛击 2→1、打击 1→0，两张都出现虚无；选牌窗口正确显示「选择2张牌」。
+- **伸入裂缝**：`RelicCmd.Obtain<CursedArtifact>(Owner)` + `CreateCard<Illusion>` + `CardPileCmd.Add(..., PileType.Deck)`；实机遗物列表出现诅咒雕像、牌组 10→11 含幻象，完成后只有「继续」。
+- **诅咒雕像**：`AfterCardExhausted` 给主人进入消耗堆的牌 `AddKeyword(Ethereal)`；`AfterAutoPostPlayPhaseEntered` 从 `PileType.Exhaust` 选带 Ethereal 的 Attack/Skill 且非 Unplayable，`Rng.CombatCardSelection.NextItem` 后 `CardCmd.AutoPlay(choiceContext, card, null)`。实机打出死光后结束回合，死光（原无虚无）被自动打出，额外 -5 HP 并生成牌；由此确认遗物标记和自动出牌链路。
+- **幻象**：`AfterCardDrawn` 仅 `card == this` 且自己已在手牌时触发；遍历当时手牌，跳过 X、无费用/不可打出的牌，用 `RunState.Rng.CombatEnergyCosts.NextInt(4)` + `SetThisTurnOrUntilPlayed`。实机 `draw 5` 抽到幻象后，已用手牌费用出现 0/2/3 变化。注意 `NCard.FindOnTable` 视觉动画。
+- **测试入口坑**：Act2 地图界面有时没有可用的 `Back`/`cancel`，可用顶栏 `Map` 按钮切换关闭；别误以为事件没进入（`room=EventRoom` 且 `EventContainer` 存在）。
+- **待测**：Act2 出现条件（牌组不足 2 张）、0/X 费、非 Attack/Skill/Power 过滤、存读档、多人、无候选/过滤、多回合；幻象后续抽牌不重复影响、X/不可打出跳过。
+
+---
+
+## 39. 事件选项卡牌悬停提示修复（2026-12-18 22:50）
+
+- **问题**：Act1「夺取印记」和 Act2「伸入裂缝」原先只对选项传 `HoverTipFactory.FromCard<T>()` 一个卡牌预览，用户鼠标悬停时没有看到提示。
+- **修复**：新增 `EventCardHoverTips.For<T>()`：
+  - `HoverTipFactory.FromCardWithCardHoverTips<T>()` 提供卡牌预览和关键词提示；
+  - 额外加一个文本 `HoverTip`，标题/说明直接取卡牌本地化：`new HoverTip(new LocString("cards", card.Id.Entry + ".title"), card.Description)`。
+  - 注意 `CardModel.Title` 是已格式化 string，而 `HoverTip` 的双参数重载需要 `LocString` 标题；用 `card.Description` 时可直接传 LocString。
+- **验证**：给 TestPilot bridge 增加只触发 `MouseEntered` 的 `hover` 命令，避免点击选项。实机 2560×1440 验证：
+  - Act1：悬停「夺取印记」显示「未知烙印」卡牌预览 + 「不能被打出」+ 卡名/说明文本；
+  - Act2：悬停「伸入裂缝」显示「幻象」卡牌预览 + 「永恒」「不能被打出」+ 卡名/说明文本。
+  - 证据：`out\DevouringVoid\2026-12-18-cards\hover_act1_unknown_brand_2560x1440.png`、`hover_act2_illusion_2560x1440.png`。
+- **环境限制**：本机通过 Win32 SetCursorPos/mouse_event 注入鼠标悬停时，游戏未进入 `_isHovered`；bridge 的 `hover` 命令直接发 `MouseEntered` 是可靠的替身验证方式。

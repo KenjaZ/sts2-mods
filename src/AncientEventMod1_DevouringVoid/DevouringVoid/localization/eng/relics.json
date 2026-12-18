@@ -25,5 +25,8 @@
   "MADDENING_ECHO.flavor": "",
   "BLIND_SEED.title": "Blind Seed",
   "BLIND_SEED.description": "You cannot see enemy intents. Your Attacks ignore [gold]Block[/gold], and you cannot be affected by [gold]Weak[/gold], [gold]Frail[/gold], or [gold]Vulnerable[/gold].",
-  "BLIND_SEED.flavor": ""
+  "BLIND_SEED.flavor": "",
+  "CURSED_ARTIFACT.title": "Cursed Statue",
+  "CURSED_ARTIFACT.flavor": "",
+  "CURSED_ARTIFACT.description": "During this combat, cards that enter your Exhaust pile gain [gold]Ethereal[/gold]. At the end of each turn, randomly play 1 Ethereal Attack or Skill from your Exhaust pile."
 }

@@ -3,7 +3,7 @@
 > 本项目跨 4 张本地化表（`ancients` / `relics` / `cards` / `enchantments`），
 > 且设定是「克苏鲁 + 黑洞」的混合体，**必须先锁词根，再写文案**，否则 9 件遗物会各写各的。
 
-最后更新：2026-12-15
+最后更新：2026-12-18
 
 ---
 
@@ -91,11 +91,38 @@
 | 重放 | `Replay` | **不是 `CardKeyword`**，走 `BaseReplayCount` / `EnchantPlayCount` |
 | 无实体 | `Intangible` | `IntangiblePower` |
 | 混乱 | `Confused` | `ConfusedPower`；本项目"本回合混乱"是**每张牌独立随机费**，不是这个 Power |
+| 再生 | `Regen` | `RegenPower` |
 | 不可打出 | `Unplayable` | `CardKeyword.Unplayable` |
 | 力量 | `Strength` | `StrengthPower` |
 | 附魔 | `Enchantment` | |
 
 > 遇到中文术语先查工作区 `wiki_lookup` 工具，不要凭记忆写 ID。
+
+---
+
+## 9. 第二阶段新增命名（2026-12-18 已实现）
+
+| 中文 | 英文（拟定） | 类型 / 备注 |
+|---|---|---|
+| 癫狂教徒 | Mad Cultist | Act1 事件；`Mad Cultist` |
+| 考古遗迹 | Archaeological Ruins | Act2 事件；`Archaeological Ruins` |
+| 诅咒雕像 | Cursed Statue | 事件遗物；`Cursed Statue` |
+| 幻象 | Illusion | 诅咒牌；原稿“低语 / Whisper”作废，最终名只用「幻象」 |
+| 未知烙印 | Unknown Brand | 任务牌；Act2 转化为升级版吞噬烙印 |
+| 吞噬烙印 | Devouring Brand | 事件能力牌；原稿“诅咒印记”作废；升级版 `Devouring Brand+` |
+
+> 第二阶段的两个“烙印”固定译作 **Brand**（Unknown Brand / Devouring Brand），不要再用 Mark；
+> 2026-12-18 图片版新增“攻击对生命造成伤害 → 1 层再生”，再生用 `RegenPower`。
+
+### 9.1 第二阶段参考术语
+
+| 中文 | 英文 | 用途 |
+|---|---|---|
+| 惊逃 | `Stampede` | 结束回合后自动打出手牌，`AfterAutoPostPlayPhaseEntered` 参考 |
+| 真理石板 | `Tablet of Truth` | 隐藏随机选牌/升级的参考（不展示具体牌） |
+| 滑脚木桥 | `Slippery Bridge` | 反复失去生命/移除牌的流程参考；本模组倾听改为全随机且隐藏 |
+| 寻龙尺 | `Dowsing` | 任务牌完成并转成另一张牌的参考 |
+| 富足 | `Abundance` | 寻龙尺的转化结果；任务牌转化参考 |
 
 ---
 

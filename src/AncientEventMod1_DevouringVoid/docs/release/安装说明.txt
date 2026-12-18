@@ -1,0 +1,37 @@
+虚空噬灭 / Void Devourer 1.0.2 — 手动安装包
+
+适用：Slay the Spire 2 v0.115.0（Steam 版）
+
+MOD 名：虚空噬灭 / Void Devourer
+先古之民：噬灭虚空 / Devouring Void
+
+一、安装
+1. 关闭游戏。
+2. 把本包里的 DevouringVoid 文件夹整个复制到：
+   <游戏目录>\Mods\
+   复制后目录结构应为：
+   <游戏目录>\Mods\DevouringVoid\DevouringVoid.json
+   <游戏目录>\Mods\DevouringVoid\DevouringVoid.dll
+   <游戏目录>\Mods\DevouringVoid\DevouringVoid.pck
+3. 启动游戏。新 Mod 默认启用；若没生效，到 设置 → 模组 里确认 DevouringVoid 已勾选。
+
+二、依赖（必须）
+- STS2-RitsuLib >= 0.6.18（创意工坊 ID：3747602295）
+RitsuLib 需要单独安装，本包不包含它。把 RitsuLib 的文件夹复制到 <游戏目录>\Mods\ 或从创意工坊订阅。
+
+三、联机注意
+- 所有玩家必须使用同一版本的虚空噬灭，且 Mod 列表一致；否则会在握手/加载时被判定为 ModMismatch。
+- 每位玩家都要安装 STS2-RitsuLib >= 0.6.18。
+- 本 Mod 的先古事件只在第三层出现；开新局时确定，已有旧存档/当前局不保证出现。
+
+四、1.0.2 内容
+- 第三层原创先古事件：9 件先古遗物（三组各抽 1，共 3 个选项，选 1）、2 张卡牌、1 种附魔。
+- 正式包包含 Act3 强制开关与主机权威同步：RitsuLib → 模组设置 → 噬灭虚空 → 测试 → 强制第三层出现噬灭虚空；默认关，多人以主机为准。
+- 不包含 TestPilot、摄影/调试 console 命令或测试 Info 日志。
+- 1.0.2 修复重复到访先古时事件对话为空导致主机看不到选项的问题。
+- 支持简体中文与英文。
+
+五、卸载
+删除 <游戏目录>\Mods\DevouringVoid 文件夹即可。旧存档可能缺少本 Mod 的 id，不承诺卸载后继续读取旧档。
+
+问题反馈请附：游戏版本、日志（%APPDATA%\SlayTheSpire2\logs\godot.log）里 [DevouringVoid] 开头的错误行。
