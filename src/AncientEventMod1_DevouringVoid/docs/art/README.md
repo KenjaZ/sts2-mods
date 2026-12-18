@@ -10,8 +10,8 @@
 |---|---|
 | `design_sheet_devouring_void.png` | **策划图**：先古之民设定 + 9 件遗物 + 2 张卡 + 1 种附魔的一页纸总览 |
 | `generate_design_sheet.py` | 生成上面那张图的脚本（Pillow，纯代码排版） |
-| `asset-generation-brief.md` | **美术资源交付规格**：交给美术 AI 的 18 个文件硬规格（尺寸/透明/命名/自查，**不写内容指导**） |
-| `prompts.md` | **提示词记录**：每个美术资源条目下记录最终采用的生成提示词与状态 |
+| `asset-generation-brief.md` | **美术资源交付规格**：第一阶段 18 个文件 + 第二阶段 7 个待交付文件的硬规格（尺寸/透明/命名/自查，**不写内容指导**） |
+| `prompts.md` | **提示词记录**：第一阶段与第二阶段条目的提示词/状态 |
 | `backups/` | 被替换的旧版成品图备份（本地保留，不参与构建） |
 
 ---
@@ -32,5 +32,6 @@ python docs/art/generate_design_sheet.py
 
 - 策划图是**给人和会话看的规格总览**，不参与构建，也不进发布包。
 - 正式美术资源的清单与路径见 [../development/ui-and-assets.md](../development/ui-and-assets.md)。
+- **第二阶段（2026-12-18）**：2 张普通事件背景 + 3 张卡面 + 诅咒雕像图标与描边 + 1 张用户提供的吞噬烙印能力图标已全部定稿并接入；硬规格见 `asset-generation-brief.md` §8，状态见 `prompts.md` §7。工坊封面、A 海报、事件篇海报与预览已单独整理在 `promo/`，不写入游戏内 `images/mod_image.png`。
 - 已定稿资源直接放在项目 `images/` 下（例如地图节点本体/描边在 `images/packed/map/ancients/`），
   候选图与多轮记录已清理，不再保留。
