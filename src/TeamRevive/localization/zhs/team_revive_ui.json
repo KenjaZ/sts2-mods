@@ -1,5 +1,5 @@
 {
-  "SETTINGS_SECTION": "Team Revive",
+  "SETTINGS_SECTION": "Team Revive（多人以主机为准）",
   "SETTINGS_ENABLED": "启用队友复活",
   "SETTINGS_ENABLED_DESC": "关闭后不再拦截队友死亡，一切按原版结算。",
   "SETTINGS_LOWER_BOUND": "复活条下限为 1",

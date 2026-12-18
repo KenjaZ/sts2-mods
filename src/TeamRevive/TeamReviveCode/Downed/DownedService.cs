@@ -26,14 +26,14 @@ public static class DownedService
 
     private static void OnCreatureAdded(CreatureAddedToCombatEvent evt)
     {
-        if (!TeamReviveSettings.Enabled) return;
+        if (!TeamReviveSettings.EffectiveEnabled) return;
         if (evt.Creature == null || !evt.Creature.IsPlayer) return;
         TaskHelper.RunSafely(EnsureGuardAsync(evt.Creature));
     }
 
     private static void OnCombatStarting(CombatStartingEvent evt)
     {
-        if (!TeamReviveSettings.Enabled || evt.CombatState == null) return;
+        if (!TeamReviveSettings.EffectiveEnabled || evt.CombatState == null) return;
 
         IconResolver.Resolve();
 
@@ -75,7 +75,7 @@ public static class DownedService
         return false;
     }
 
-    /// <summary>进入濒死：锁 1 血、清格挡/灾厄/宠物、自动 ready，挂可见标记。</summary>
+    /// <summary>进入濒死：锁 1 血、清格挡/灾厄、清掉会重定向伤害的宠物、自动 ready，挂可见标记。</summary>
     public static async Task EnterDownedAsync(DownedPower power)
     {
         var owner = power.Owner;
@@ -95,7 +95,10 @@ public static class DownedService
 
         foreach (var pet in owner.Pets.ToList())
         {
-            if (pet.IsAlive)
+            // 只杀会通过 DieForYou / Wuppy 重定向救援伤害的宠物。
+            // PaelsLegion、Byrdpip、Byrdine 等宠物没有重定向效果，保留它们；
+            // 否则依赖宠物存活的遗物/卡牌会在回合或出牌钩子里抛 NullReferenceException。
+            if ((pet.HasPower<DieForYouPower>() || pet.HasPower<WuppysLoyaltyPower>()) && pet.IsAlive)
             {
                 await CreatureCmd.Kill(pet, force: true);
             }
@@ -129,6 +132,10 @@ public static class DownedService
         power.AddDrain(amount);
         if (power.BarCurrent <= 0)
         {
+            // 多段攻击/多效果卡牌：目标整张牌结算期间保持倒地，
+            // 剩余攻击和攻击附带灾厄继续按救援处理，卡牌结束后再复活。
+            if (power.MarkRevivePending()) return;
+
             await ReviveAsync(power, choiceContext);
             return;
         }
@@ -148,9 +155,9 @@ public static class DownedService
             return;
         }
 
-        int newCap = DownedRules.DecayCap(power.BarMax, TeamReviveSettings.DecayPercent);
+        int newCap = DownedRules.DecayCap(power.BarMax, TeamReviveSettings.EffectiveDecayPercent);
 
-        if (newCap < DownedRules.MinBarValue && !TeamReviveSettings.LowerBoundOne)
+        if (newCap < DownedRules.MinBarValue && !TeamReviveSettings.EffectiveLowerBoundOne)
         {
             await RealDeathAsync(power, "bar decayed to 0");
             return;

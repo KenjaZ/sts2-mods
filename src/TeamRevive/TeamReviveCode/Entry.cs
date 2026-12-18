@@ -12,7 +12,7 @@ public static class Entry
 {
     public const string ModId = "TeamRevive";
     public const string DisplayName = "Team Revive";
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.2";
 
     public static Logger Logger { get; } = new(ModId, LogType.Generic);
     private static bool _jmcRegistered;
@@ -29,6 +29,7 @@ public static class Entry
             harmony.PatchAll(assembly);
 
             DownedService.Initialize();
+            HostSettingsSync.Initialize();
             TryRegisterJmcModLib(assembly);
 
             Logger.Info($"{ModId} {Version} initialized.");

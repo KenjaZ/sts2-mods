@@ -33,7 +33,7 @@ internal static class CardInsertBlockPatch
         bool isChangingOwners,
         ref Task<IReadOnlyList<CardPileAddResult>> __result)
     {
-        if (!TeamReviveSettings.Enabled) return true;
+        if (!TeamReviveSettings.EffectiveEnabled) return true;
         if (cards == null || newPile == null || !newPile.IsCombatPile) return true;
 
         var list = cards as IReadOnlyList<CardModel> ?? cards.ToList();

@@ -53,9 +53,19 @@ public sealed class DownedPower : ModPowerTemplate
 
     public void SetReviving(bool value) => IsReviving = value;
 
+    private readonly List<CardPlay> _rescueCardPlays = new();
+    private bool _revivePending;
+
+    internal bool MarkRevivePending()
+    {
+        if (_rescueCardPlays.Count == 0) return false;
+        _revivePending = true;
+        return true;
+    }
+
     /// <summary>角标显示当前救援效率（100 / 50 / 33 ...）。</summary>
     public override int DisplayAmount =>
-        IsDowned ? DownedRules.MultiplierPercent(PlayerCount, TeamReviveSettings.MultiplayerScaling) : 1;
+        IsDowned ? DownedRules.MultiplierPercent(PlayerCount, TeamReviveSettings.EffectiveMultiplayerScaling) : 1;
 
     private int PlayerCount => Owner.CombatState?.Players.Count ?? 1;
 
@@ -63,7 +73,7 @@ public sealed class DownedPower : ModPowerTemplate
 
     public void BeginDowned()
     {
-        int cap = DownedRules.InitialBarMax(Owner.MaxHp, DownsThisCombat, TeamReviveSettings.RevivePenaltyPercent);
+        int cap = DownedRules.InitialBarMax(Owner.MaxHp, DownsThisCombat, TeamReviveSettings.EffectiveRevivePenaltyPercent);
         DownsThisCombat++;
         BarMax = cap;
         BarCurrent = cap;
@@ -97,7 +107,7 @@ public sealed class DownedPower : ModPowerTemplate
     public override bool ShouldDie(Creature creature)
     {
         if (creature != Owner) return true;
-        if (!TeamReviveSettings.Enabled) return true;
+        if (!TeamReviveSettings.EffectiveEnabled) return true;
         if (IsDowned) return true;
         return !DownedService.HasRescuableAlly(Owner);
     }
@@ -120,7 +130,7 @@ public sealed class DownedPower : ModPowerTemplate
     {
         if (!IsDowned || target != Owner) return amount;
 
-        int scaled = DownedRules.TeamScale((int)amount, PlayerCount, TeamReviveSettings.MultiplayerScaling);
+        int scaled = DownedRules.TeamScale((int)amount, PlayerCount, TeamReviveSettings.EffectiveMultiplayerScaling);
         if (timing != DamagePreviewTiming.None)
         {
             return scaled;
@@ -138,7 +148,7 @@ public sealed class DownedPower : ModPowerTemplate
         PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props,
         Creature? dealer, CardModel? cardSource)
     {
-        if (!IsDowned || target != Owner || !TeamReviveSettings.Enabled) return;
+        if (!IsDowned || target != Owner || !TeamReviveSettings.EffectiveEnabled) return;
 
         // 毒在 PoisonPower.Trigger 里是无来源、不可格挡、不受力量的伤害。
         // 它不经过 TryModifyPowerAmountReceived，必须在这里单独折算成条损失。
@@ -157,7 +167,7 @@ public sealed class DownedPower : ModPowerTemplate
         // 只有“卡牌造成的伤害”才算救援；遗物/能力/药水/环境的伤害不扣条（也不该指向倒地者）。
         if (cardSource == null) return;
 
-        int scaled = DownedRules.TeamScale(result.IntendedHpLoss, PlayerCount, TeamReviveSettings.MultiplayerScaling);
+        int scaled = DownedRules.TeamScale(result.IntendedHpLoss, PlayerCount, TeamReviveSettings.EffectiveMultiplayerScaling);
         if (scaled > 0)
         {
             await DownedService.DrainAsync(this, scaled, choiceContext);
@@ -234,7 +244,7 @@ public sealed class DownedPower : ModPowerTemplate
         PowerModel canonicalPower, Creature target, decimal amount, Creature? applier, out decimal modifiedAmount)
     {
         modifiedAmount = amount;
-        if (!TeamReviveSettings.Enabled || !IsDowned || target != Owner) return false;
+        if (!TeamReviveSettings.EffectiveEnabled || !IsDowned || target != Owner) return false;
         if (canonicalPower.Type != PowerType.Debuff) return false;
 
         bool fromTeammate = applier != null && applier.IsPlayer && applier != Owner;
@@ -295,6 +305,34 @@ public sealed class DownedPower : ModPowerTemplate
         }
 
         return Task.CompletedTask;
+    }
+
+    public override Task BeforeCardPlayed(CardPlay cardPlay)
+    {
+        if (IsDowned && cardPlay.Target == Owner && cardPlay.Player != Owner.Player)
+        {
+            _rescueCardPlays.Add(cardPlay);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public override async Task AfterCardPlayedLate(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        if (_rescueCardPlays.Contains(cardPlay))
+        {
+            if (!cardPlay.IsLastInSeries) return;
+            _rescueCardPlays.Remove(cardPlay);
+        }
+        else if (!_revivePending)
+        {
+            return;
+        }
+
+        if (!_revivePending) return;
+
+        _revivePending = false;
+        await DownedService.ReviveAsync(this, choiceContext);
     }
 
     // ---------------------------------------------------------------- 回合衰减

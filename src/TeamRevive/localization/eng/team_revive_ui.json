@@ -1,5 +1,5 @@
 {
-  "SETTINGS_SECTION": "Team Revive",
+  "SETTINGS_SECTION": "Team Revive (host settings win in multiplayer)",
   "SETTINGS_ENABLED": "Enable Team Revive",
   "SETTINGS_ENABLED_DESC": "When disabled, teammate deaths are no longer intercepted and vanilla rules apply.",
   "SETTINGS_LOWER_BOUND": "Revive bar lower bound is 1",

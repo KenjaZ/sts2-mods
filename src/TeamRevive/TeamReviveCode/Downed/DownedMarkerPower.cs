@@ -25,7 +25,7 @@ public sealed class DownedMarkerPower : ModPowerTemplate
 
     /// <summary>角标显示救援效率：100 / 50 / 33 …</summary>
     public override int DisplayAmount =>
-        DownedRules.MultiplierPercent(Owner.CombatState?.Players.Count ?? 1, TeamReviveSettings.MultiplayerScaling);
+        DownedRules.MultiplierPercent(Owner.CombatState?.Players.Count ?? 1, TeamReviveSettings.EffectiveMultiplayerScaling);
 
     public override PowerAssetProfile AssetProfile => IconResolver.DieForYou;
 }

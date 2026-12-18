@@ -4,7 +4,7 @@
   "pck_name": "TeamRevive",
   "author": "Axian",
   "description": "联机战斗中队友倒地后可以被救起：用单体攻击、中毒或灾厄把紫色复活条打空即可复活，复活条上限每回合衰减，每复活一次下一次上限减半。",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "has_pck": true,
   "has_dll": true,
   "affects_gameplay": true,
