@@ -1,14 +1,7 @@
 [h1]虚空噬灭 / Void Devourer[/h1]
 [b]先古之民：噬灭虚空 / Devouring Void[/b]
 
-[i]在第三层的起始先古节点，遇见一位来自维度之外、以低语和触须吞食契约的先古之民。[/i]
-
-本模组为《杀戮尖塔 2》加入原创先古之民「噬灭虚空」，以及 Act1「癫狂教徒」、Act2「考古遗迹」两个事件。当前共包含 [b]9 件先古遗物、1 件事件遗物、5 张卡牌、2 个事件和 1 种附魔[/b]。
-
-[h2]中文[/h2]
-
-[b]MOD 名：虚空噬灭[/b]
-[b]先古之民：噬灭虚空[/b]
+本模组为《杀戮尖塔 2》加入原创先古之民「噬灭虚空」，以及 Act1「癫狂教徒」、Act2「考古遗迹」两个事件；共含 [b]9 件先古遗物、1 件事件遗物、5 张卡牌、2 个事件和 1 种附魔[/b]。
 
 [h2]九件先古遗物[/h2]
 [list]
@@ -47,56 +40,51 @@
 [b]其他说明[/b]
 [list]
 [*]需要《杀戮尖塔 2》版本 0.115.0 与 RitsuLib 0.6.18；
-[*]支持简体中文与英文。
-[*]支持单人及多人游戏；联机时所有玩家需安装相同版本的 Mod 与依赖。
-[*][b]附加功能[/b]：RitsuLib 模组设置的「功能开关」中提供「强制第三层出现噬灭虚空」和「保证本幕第二个问号触发模组事件」两个正式功能开关，均默认关闭；多人以主机为准。第二个开关不改地图：每幕第二个「?」强制解析为事件并触发对应的模组事件；Act2 仍需满足牌组条件。
+[*]支持单人与多人；联机需同版本 Mod 与依赖。
+[*][b]附加功能[/b]：RitsuLib 设置的「功能开关」提供「强制第三层出现噬灭虚空」「保证本幕第二个问号触发模组事件」两项，均默认关闭；多人以主机为准。后者不改地图，只把每幕第二个「?」解析为事件并触发对应模组事件；Act2 仍需满足牌组条件。
 [/list]
 
 [h2]English[/h2]
 
-[b]Mod: Void Devourer[/b]
-[b]Ancient: Devouring Void[/b]
-
-Void Devourer is an ancient event mod for Slay the Spire 2. At the start of Act 3, you can meet the original Ancient [b]Devouring Void[/b]. Each visit offers three groups of relics, drawing one from each group for a choice of 3 options. The mod also adds the Act 1 event [b]Mad Cultist[/b] and the Act 2 event [b]Archaeological Ruins[/b]. It currently includes [b]9 ancient relics, 1 event relic, 5 cards, 2 events, and 1 enchantment[/b].
+Void Devourer is an ancient event mod for Slay the Spire 2. At the start of Act 3 you can meet the original Ancient [b]Devouring Void[/b]: each visit draws one relic from each of three groups (3 choices), and the mod also adds Act 1's [b]Mad Cultist[/b] and Act 2's [b]Archaeological Ruins[/b]. Total: [b]9 ancient relics, 1 event relic, 5 cards, 2 events, and 1 enchantment[/b].
 
 [h2]The Nine Ancient Relics[/h2]
 [list]
-[*][b]Devouring Tentacle[/b]: Upon pickup, all unenchanted Attack and Skill cards in your Deck gain the Devour enchantment.
-[*][b]Crawling Umbilical[/b]: At the start of each combat, add a Parasitic Umbilical to your Draw Pile. Strength is tracked on the relic and reapplied at combat start.
+[*][b]Devouring Tentacle[/b]: On pickup, all unenchanted Attack and Skill cards in your Deck gain Devour.
+[*][b]Crawling Umbilical[/b]: At combat start, add a Parasitic Umbilical to your Draw Pile. Strength is tracked on the relic and reapplied at combat start.
 [*][b]Elder Afterbirth[/b]: Lose 15 Max HP. At the start of each combat, gain 1 Intangible and 4 Regen.
-[*][b]Aberrant Construct[/b]: After you play a card that costs at least 3 Energy, a random card in your Hand costs 0 for the rest of combat.
+[*][b]Aberrant Construct[/b]: After playing a card costing at least 3 Energy, a random card in your Hand costs 0 for the rest of combat.
 [*][b]Accretion Energy[/b]: At the start of each combat, add 2 Death Rays to your Hand.
-[*][b]Supergravity Core[/b]: When your Attack kills an enemy or breaks an enemy's Block, play it again against a random enemy. It can chain, up to 20 extra plays per combat.
-[*][b]Mystery Debris[/b]: All Rest Sites on the map become unknown rooms. After each combat, randomly gain a Rest or a random Upgrade.
-[*][b]Maddening Echo[/b]: The first time each turn a card effect draws a card, draw 2 more. Those cards cost a random 0 to 3 this turn.
+[*][b]Supergravity Core[/b]: When your Attack kills an enemy or breaks its Block, play it again against a random enemy; chains, up to 20 extra plays per combat.
+[*][b]Mystery Debris[/b]: All Rest Sites become unknown rooms. After each combat, randomly gain a Rest or a random Upgrade.
+[*][b]Maddening Echo[/b]: The first time each turn a card effect draws, draw 2 more; those cards cost a random 0-3 this turn.
 [*][b]Blind Seed[/b]: You cannot see enemy intents. Your Attacks ignore Block, and you cannot be affected by Weak, Frail, or Vulnerable.
 [/list]
 
 [h2]Events[/h2]
 [list]
-[*][b]Mad Cultist (Act 1)[/b]: Start with "Listen to the Sermon" or "Seize the Brand". Listening loses 6 HP and randomly removes one removable card from your Deck; you may listen repeatedly or leave. Seizing loses 9 Max HP and adds an Unknown Brand.
-[*][b]Archaeological Ruins (Act 2)[/b]: Start with "Read the Manuscript" or "Reach into the Rift". Reading lets you choose 2 Attack, Skill, or Power cards; they permanently cost 1 less and gain Ethereal. Reaching grants the Cursed Statue and adds an Illusion to your Deck.
+[*][b]Mad Cultist (Act 1)[/b]: Choose "Listen to the Sermon" or "Seize the Brand". Listening loses 6 HP and randomly removes a removable card from your Deck; you may repeat or leave. Seizing loses 9 Max HP and adds an Unknown Brand.
+[*][b]Archaeological Ruins (Act 2)[/b]: Choose "Read the Manuscript" or "Reach into the Rift". Reading lets you pick 2 Attack, Skill, or Power cards; they permanently cost 1 less and gain Ethereal. Reaching grants the Cursed Statue and adds an Illusion to your Deck.
 [/list]
 
 [h2]Cards, Curse & Enchantment[/h2]
 [list]
-[*][b]Death Ray[/b]: 0-cost Skill. Retain, Exhaust. Lose 5 HP, add 2 upgraded random Rare Attacks to your hand (3 if upgraded). They gain Ethereal and Exhaust, and can be played for free this turn.
+[*][b]Death Ray[/b]: 0-cost Skill. Retain, Exhaust. Lose 5 HP; add 2 upgraded random Rare Attacks to your hand (3 if upgraded). They gain Ethereal and Exhaust, and are free this turn.
 [*][b]Parasitic Umbilical[/b]: Unplayable Status. At the end of your turn, if this is in your hand: lose 3 HP (6 at +1, 9 at +2), permanently gain 1 Strength for this run, then this card upgrades. Up to +2.
 [*][b]Unknown Brand[/b]: Quest card. Unplayable. At the start of Act 2, transforms into the upgraded Devouring Brand+.
-[*][b]Devouring Brand[/b]: 1-cost Event Power (0 if upgraded). When your Attack deals Blocked damage to an enemy, gain that much Block. When it deals Unblocked damage, gain 1 Regen.
+[*][b]Devouring Brand[/b]: 1-cost Event Power (0 if upgraded). When your Attack deals Blocked damage, gain that much Block; when it deals Unblocked damage, gain 1 Regen.
 [*][b]Illusion[/b]: Curse. Eternal and Unplayable. When drawn, cards already in your hand have their costs randomized to 0-3 this turn.
 [*][b]Devour[/b]: Enchantment. This card gains Exhaust and Replay 1.
 [/list]
 
 [h2]Event Relic[/h2]
 [list]
-[*][b]Cursed Statue[/b]: During this combat, cards that enter your Exhaust pile gain Ethereal. At the end of each turn, randomly play 1 Ethereal Attack or Skill from your Exhaust pile.
+[*][b]Cursed Statue[/b]: During this combat, cards entering your Exhaust pile gain Ethereal. At end of each turn, randomly play 1 Ethereal Attack or Skill from your Exhaust pile.
 [/list]
 
 [b]Notes[/b]
 [list]
 [*]Requires Slay the Spire 2 v0.115.0 and RitsuLib 0.6.18.
-[*]Supports Simplified Chinese and English.
-[*]Supports single-player and multiplayer. All players must use the same mod and dependency versions when playing together.
-[*][b]Extra options[/b]: RitsuLib mod settings includes two official feature switches, both off by default and host-authoritative in multiplayer: "Force Devouring Void in Act 3" and "Force each act's second ? to trigger the mod event". The second switch does not change the map: each act's second ? is resolved as an event and triggers that act's mod event; Act 2 still requires the deck-size condition.
+[*]Supports solo and multiplayer; all players must use the same mod and dependency versions.
+[*][b]Extra options[/b]: RitsuLib settings has two switches, off by default and host-authoritative: "Force Devouring Void in Act 3" and "Force each act's second ? to trigger the mod event". The second doesn't change the map: each act's second ? resolves as an event and triggers that act's mod event; Act 2 still requires the deck-size condition.
 [/list]

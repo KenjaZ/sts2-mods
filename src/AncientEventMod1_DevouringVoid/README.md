@@ -9,8 +9,8 @@
 - 目标游戏版本：**0.115.0**
 - 前置：**RitsuLib 0.6.18**（工坊 `3747602295`），不依赖 JmcModLib
 - 工坊：`3857149163`（标题「虚空噬灭 Void Devourer」，2026-12-16 20:06 `public` 上传 1.0.0，
-  20:36 更新 1.0.1，22:11 更新 1.0.2；1.1.0 已打包待上传；中英双语标题/描述，无标签）
-- 状态：**正式版 1.1.0（ModUpload 内容已更新，尚未上传 Steam）**。第二阶段 Act1/Act2、未知烙印/吞噬烙印、幻象、诅咒雕像已实现并实测主流程；第一阶段原有 T01–T18 与 2026-12-16 两批平衡改动已实测。包含 **RitsuLib 模组设置中的两个正式功能开关**（Act3 强制先古、本幕第二个问号强制对应模组事件，均默认关闭）与**主机权威同步**；测试日志/摄影命令不包含在正式构建。1.1.0 另修复倾听删牌不显示预览动画、幻象离手后费用未恢复。剩余待测见 [docs/development/handoff.md](docs/development/handoff.md) 与 [docs/development/test-plan.md](docs/development/test-plan.md)；宣传图/封面在 `docs/art/promo/`，新版工坊预览/描述在 `src/ModUpload/DevouringVoid/`。
+  20:36 更新 1.0.1，22:11 更新 1.0.2，2026-12-19 01:53 更新 1.1.0；中英双语标题/描述，无标签）
+- 状态：**正式版 1.1.0（已上传 Steam，工坊 `3857149163`）**。第二阶段 Act1/Act2、未知烙印/吞噬烙印、幻象、诅咒雕像已实现并实测主流程；第一阶段原有 T01–T18 与 2026-12-16 两批平衡改动已实测。包含 **RitsuLib 模组设置中的两个正式功能开关**（Act3 强制先古、本幕第二个问号强制对应模组事件，均默认关闭）与**主机权威同步**；测试日志/摄影命令不包含在正式构建。1.1.0 另修复倾听删牌不显示预览动画、幻象离手后费用未恢复。剩余待测见 [docs/development/handoff.md](docs/development/handoff.md) 与 [docs/development/test-plan.md](docs/development/test-plan.md)；宣传图/封面在 `docs/art/promo/`，新版工坊预览/描述在 `src/ModUpload/DevouringVoid/`。
 - **第二阶段（2026-12-18）**：Act1「癫狂教徒」、Act2「考古遗迹」、未知烙印、吞噬烙印、诅咒雕像、幻象已全部实现并实测主流程；见 [docs/gameplay/phase-2-design.md](docs/gameplay/phase-2-design.md)。
 
 ## 强制第三层出现噬灭虚空（RitsuLib 模组设置）

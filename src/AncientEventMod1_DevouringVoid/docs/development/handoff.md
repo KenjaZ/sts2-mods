@@ -145,12 +145,16 @@
 
 - 工坊条目：`3857149163`（https://steamcommunity.com/sharedfiles/filedetails/?id=3857149163）
 - 标题：虚空噬灭 Void Devourer；可见性：public；标签：无（按作者要求留空）
-- 版本：1.0.0（20:06 首发）→ 1.0.1（20:36 更新：强制 Act3 开关与主机权威同步）→ **1.0.2**（22:11 更新：修复文本错误与联机进房）
-- 语言：schinese + english 两个版本，标题与描述同填一份双语文案（1.0.2 描述 3961 字符，含中文与 English 两段）
-- 描述来源：`docs/release/workshop-description.bbcode.txt`（与工作区 `src\ModUpload\DevouringVoid\` 中的同名文件一致）
-- 当前发布产物（1.0.2）：`DevouringVoid.dll` 45,056 B（SHA256 `04AC9D79DBD7F7172BAB8F3F14CE4646C119E5A5796A480A553DABC3E8EE817D`）、
-  `DevouringVoid.pck` 4,055,432 B（SHA256 `81C71CD89EA3340BA519CFED8255992779C988C87076A92479C42AA6C6E794ED`）、
-  manifest 566 B；合计 4,101,054 B，与工坊 `file_size` 一致
+- 版本：1.0.0（20:06 首发）→ 1.0.1（20:36）→ 1.0.2（22:11）→ **1.1.0**（2026-12-19 01:53 更新：Act1/Act2 事件、未知烙印/吞噬烙印、幻象、事件遗物，两个正式功能开关，修复倾听删牌动画与幻象离手费用）
+- 语言：schinese + english 两个版本，标题与描述同填一份双语文案（1.1.0 描述 5,748 字符，含中文与 English 两段）
+- 描述来源：`docs/release/workshop-description.bbcode.txt`（5,748 字符/7,977 字节，与工作区同名文件一致）。
+  原稿 8,676 字节超过 Steam 8,000 字节上限，曾导致 `langfix` 报 `k_EResultInvalidParam`；
+  完整原稿保留为 `docs/release/workshop-description.full.bbcode.txt`（工作区同名备份）
+- 当前发布产物（1.1.0）：`DevouringVoid.dll` 65,024 B
+  （SHA256 `495B38C725C0042AC88BA53FC01803C833FBE121FFB1E0D9C9C98A44511B69BC`）、
+  `DevouringVoid.pck` 7,459,872 B（SHA256 `144FF380F34BF28C96B154B0D527A2CF6144EDDEBABF460E0ADAF054A7313779`）、
+  manifest 585 B；合计 7,525,481 B，与工坊 `file_size` 一致
+- 封面与预览：`image.png` 962,584 B；`previews/` 7 张 jpg（01/02 海报、03-map、04-ancient-room、05-cards、06/07 背景），均 < 1 MB
 - 发布工作区：`src\ModUpload\DevouringVoid\`（`mod_id.txt`、`uploaded_content.txt` 已保存）
 - 预览图：`03-map.png` 原 2,013 KB 超 1 MB，已压成 `03-map.jpg`（1920×1080，约 228 KB）；
   原图备份在 `docs/art/promo/preview_03-map_2560x1440.png`
